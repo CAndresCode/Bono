@@ -29,6 +29,11 @@
 - Every class, model, enum and data structure must comply with Clean Architecture and SOLID. Each component belongs to the layer responsible for its concept; dependencies point toward inner layers.
 - Prefer dataclasses for data-oriented models and conventional classes for behavior-oriented components. Avoid unnecessary models, abstractions, intermediate layers and duplicated representations.
 
+## Database transactions
+- All database executions must use explicit transaction management with autocommit disabled. DatabaseService owns commit and rollback for Execute and ExecuteMany; callers must not commit or roll back these operations separately.
+- Commit only after successful execution, result retrieval and any required result validation. Roll back on failure, including commit failure where possible, and propagate the error. A batch executed through ExecuteMany is one transaction.
+- Stored procedures must propagate errors and must not independently commit a transaction owned by DatabaseService. Keep SQL statements in dedicated SQL files.
+
 ## Configuration and logging
 - app.config.json is the single configuration source for Python and NexusLauncher.ps1.
 - Use camelCase for NexusRaw-owned JSON keys, including lifecycle.shutdownEventName. Preserve externally defined keys and keyword arguments required by Python, dictConfig and native APIs. Preserve the existing benchmark report schema for compatibility with historical results.

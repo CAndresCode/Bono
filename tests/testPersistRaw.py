@@ -27,18 +27,32 @@ class TestPersistRaw(unittest.TestCase):
     batch = RawBatch(StintSource("01", Path("01")), (sample,), wheels, participants, exceptions)
     step  = PersistRaw(DatabaseConfig(".", "Bono", 120))
     step.databaseService = Mock()
-    step.databaseService.Execute.return_value = ((1, 1),)
+    #
+    def Execute(scriptPath: Path, parameters: tuple[object, ...], validateResult) -> tuple[tuple[int, int], ...]:
+      """Simulates the service's pre-commit result validation."""
+      rows = ((1, 1),)
+      validateResult(rows)
+      return rows
+
+    step.databaseService.Execute.side_effect = Execute
     self.assertEqual(step.Process(iter([batch])), 1)
     step.databaseService.Execute.assert_called_once()
-    step.databaseService.Commit.assert_called_once()
+    step.databaseService.Commit.assert_not_called()
     step.databaseService.Disconnect.assert_called_once()
 
     step.databaseService.reset_mock()
-    step.databaseService.Execute.return_value = ((1, 0),)
+    #
+    def ExecuteInvalid(scriptPath: Path, parameters: tuple[object, ...], validateResult) -> tuple[tuple[int, int], ...]:
+      """Simulates a rejected pre-commit result."""
+      rows = ((1, 0),)
+      validateResult(rows)
+      return rows
+
+    step.databaseService.Execute.side_effect = ExecuteInvalid
 
     #
     with self.assertRaises(ValueError):
       step.Process(iter([batch]))
 
-    step.databaseService.Rollback.assert_called_once()
+    step.databaseService.Rollback.assert_not_called()
     step.databaseService.Commit.assert_not_called()

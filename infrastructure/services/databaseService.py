@@ -4,7 +4,7 @@
 # Purpose: Manages database connections and parameterized SQL script execution.
 #=======================================================================================================================
 from pathlib import Path
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 import pyodbc
 
@@ -80,12 +80,13 @@ class DatabaseService:
     return self.connection
 
   #
-  def Execute(self, scriptPath: Path, parameters: Sequence[object] = ()) -> tuple[tuple[object, ...], ...]:
-    """Executes a parameterized SQL script and returns its result rows.
+  def Execute(self, scriptPath: Path, parameters: Sequence[object] = (), validateResult: Callable[[tuple[tuple[object, ...], ...]], None] | None = None) -> tuple[tuple[object, ...], ...]:
+    """Executes a parameterized SQL script in a transaction and returns its result rows.
 
     Args:
       scriptPath (Path): Path to the SQL execution script.
       parameters (Sequence[object]): Bound ODBC parameter values.
+      validateResult (Callable | None): Optional result validation before commit.
 
     Returns:
       tuple[tuple[object, ...], ...]: Rows from the first tabular result, or an empty tuple.
@@ -93,27 +94,52 @@ class DatabaseService:
     Raises:
       OSError: If the SQL script cannot be read.
       RuntimeError: If the service is not connected.
-      pyodbc.Error: If database execution or result retrieval fails.
+      pyodbc.Error: If database execution, result retrieval or transaction management fails.
+      Exception: If the supplied result validator rejects the result.
     """
-    sql    = scriptPath.read_text(encoding="utf-8")
-    cursor = self.GetConnection().cursor()
-
     #
+    connection = self.GetConnection()
     try:
-      cursor.execute(sql, *parameters)
+      sql    = scriptPath.read_text(encoding="utf-8")
+      cursor = connection.cursor()
 
       #
-      while cursor.description is None:
-        if not cursor.nextset():
-          return ()
+      try:
+        cursor.execute(sql, *parameters)
+        rows: tuple[tuple[object, ...], ...] = ()
+        hasResult = False
 
-      return tuple(tuple(row) for row in cursor.fetchall())
-    finally:
-      cursor.close()
+        #
+        while True:
+
+          #
+          if cursor.description is not None:
+            currentRows = tuple(tuple(row) for row in cursor.fetchall())
+
+            #
+            if not hasResult:
+              rows      = currentRows
+              hasResult = True
+
+          #
+          if not cursor.nextset():
+            break
+      finally:
+        cursor.close()
+
+      #
+      if validateResult is not None:
+        validateResult(rows)
+
+      self.Commit()
+      return rows
+    except BaseException:
+      self.Rollback()
+      raise
 
   #
   def ExecuteMany(self, scriptPath: Path, parameters: Sequence[Sequence[object]]) -> None:
-    """Executes a parameterized SQL script for multiple parameter sets.
+    """Executes all parameter sets in a single transaction.
 
     Args:
       scriptPath (Path): Path to the SQL execution script.
@@ -124,14 +150,22 @@ class DatabaseService:
       RuntimeError: If the service is not connected.
       pyodbc.Error: If database execution fails.
     """
-    sql    = scriptPath.read_text(encoding="utf-8")
-    cursor = self.GetConnection().cursor()
-
     #
+    connection = self.GetConnection()
     try:
-      cursor.executemany(sql, parameters)
-    finally:
-      cursor.close()
+      sql    = scriptPath.read_text(encoding="utf-8")
+      cursor = connection.cursor()
+
+      #
+      try:
+        cursor.executemany(sql, parameters)
+      finally:
+        cursor.close()
+
+      self.Commit()
+    except BaseException:
+      self.Rollback()
+      raise
 
   #
   def Commit(self) -> None:

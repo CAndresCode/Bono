@@ -79,15 +79,21 @@ class PersistRaw(BaseIngestionStep):
       ValueError: If the stored procedure returns an invalid verification result.
     """
 
+    samples      = ["RawSampleV14Collection", "dbo", *(astuple(row) for row in batch.samples)]
+    wheels       = ["RawWheelCollection", "dbo", *(astuple(row) for row in batch.wheels)]
+    participants = ["RawParticipantCollection", "dbo", *(astuple(row) for row in batch.participants)]
+    exceptions   = ["RawValueExceptionCollection", "dbo", *(astuple(row) for row in batch.exceptions)]
+
     #
-    try:
-      samples      = ["RawSampleV14Collection", "dbo", *(astuple(row) for row in batch.samples)]
-      wheels       = ["RawWheelCollection", "dbo", *(astuple(row) for row in batch.wheels)]
-      participants = ["RawParticipantCollection", "dbo", *(astuple(row) for row in batch.participants)]
-      exceptions   = ["RawValueExceptionCollection", "dbo", *(astuple(row) for row in batch.exceptions)]
-      rows         = self.databaseService.Execute(self.scriptsPath / "persistRaw.sql", (
-        batch.source.stintId, str(batch.source.path.resolve()), samples, wheels, participants, exceptions
-      ))
+    def ValidateResult(rows: tuple[tuple[object, ...], ...]) -> None:
+      """Validates the stored procedure result before committing.
+
+      Args:
+        rows (tuple[tuple[object, ...], ...]): Stored procedure result rows.
+
+      Raises:
+        ValueError: If the result does not confirm the full batch.
+      """
 
       #
       if len(rows) != 1 or len(rows[0]) != 2:
@@ -98,8 +104,8 @@ class PersistRaw(BaseIngestionStep):
       if not 0 <= inserted <= len(batch.samples) or verified != len(batch.samples):
         raise ValueError("SQL verification failed")
 
-      self.databaseService.Commit()
-      return inserted
-    except Exception:
-      self.databaseService.Rollback()
-      raise
+    rows = self.databaseService.Execute(self.scriptsPath / "persistRaw.sql", (
+      batch.source.stintId, str(batch.source.path.resolve()), samples, wheels, participants, exceptions
+    ), validateResult=ValidateResult)
+
+    return int(rows[0][0])
