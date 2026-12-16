@@ -16,3 +16,4 @@ class DatabaseConfig:
   driver:                  str = "ODBC Driver 18 for SQL Server"
   encrypt:                 bool = True
   trustServerCertificate:  bool = False
+  scriptsPath:             str = ""

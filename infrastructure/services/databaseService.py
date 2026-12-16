@@ -25,7 +25,7 @@ class DatabaseService:
     """
     self.config                                  = config
     self.connection: pyodbc.Connection | None    = None
-    self.scriptsPath                             = Path(__file__).resolve().parents[2] / "sql" / "execution"
+    self.scriptsPath                             = Path(config.scriptsPath)
 
   #
   def Connect(self) -> None:
@@ -183,12 +183,17 @@ class DatabaseService:
 
     Raises:
       TypeError: If the identifier is not a StoredProcedure member.
+      ValueError: If the scripts directory is not configured.
       OSError: If the execution script cannot be read.
     """
 
     #
     if not isinstance(procedure, StoredProcedure):
       raise TypeError("Expected a StoredProcedure member")
+
+    #
+    if not self.config.scriptsPath:
+      raise ValueError("Database scriptsPath is not configured")
 
     return (self.scriptsPath / procedure.value).read_text(encoding="utf-8")
 

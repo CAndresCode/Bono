@@ -50,7 +50,8 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
-      service.scriptsPath = Path(directory)
+      service.config      = DatabaseConfig(".", "Bono", 120, scriptsPath=directory)
+      service.scriptsPath = Path(service.config.scriptsPath)
       script = service.scriptsPath / StoredProcedure.persistRaw.value
       script.write_text("EXEC dbo.Example ?", encoding="utf-8")
       self.assertEqual(service.Execute(StoredProcedure.persistRaw, (b"abc",)), ((1,),))
@@ -75,7 +76,8 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
-      service.scriptsPath = Path(directory)
+      service.config      = DatabaseConfig(".", "Bono", 120, scriptsPath=directory)
+      service.scriptsPath = Path(service.config.scriptsPath)
       script = service.scriptsPath / StoredProcedure.persistRaw.value
       script.write_text("{CALL dbo.PersistRaw (?)}", encoding="utf-8")
       self.assertEqual(service.Execute(StoredProcedure.persistRaw, (samples,)), ((1,),))
@@ -101,7 +103,8 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
-      service.scriptsPath = Path(directory)
+      service.config      = DatabaseConfig(".", "Bono", 120, scriptsPath=directory)
+      service.scriptsPath = Path(service.config.scriptsPath)
       script = service.scriptsPath / StoredProcedure.persistRaw.value
       script.write_text("EXEC dbo.Example", encoding="utf-8")
 
@@ -124,7 +127,8 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
-      service.scriptsPath = Path(directory)
+      service.config      = DatabaseConfig(".", "Bono", 120, scriptsPath=directory)
+      service.scriptsPath = Path(service.config.scriptsPath)
       script = service.scriptsPath / StoredProcedure.persistRaw.value
       script.write_text("EXEC dbo.Example ?", encoding="utf-8")
       service.ExecuteMany(StoredProcedure.persistRaw, [(1,), (2,)])
@@ -153,7 +157,8 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
-      service.scriptsPath = Path(directory)
+      service.config      = DatabaseConfig(".", "Bono", 120, scriptsPath=directory)
+      service.scriptsPath = Path(service.config.scriptsPath)
       script = service.scriptsPath / StoredProcedure.persistRaw.value
       script.write_text("EXEC dbo.Example", encoding="utf-8")
 
@@ -183,3 +188,24 @@ class TestDatabaseService(unittest.TestCase):
     connect.return_value.commit.assert_not_called()
     self.assertEqual(connect.return_value.rollback.call_count, 2)
     service.Disconnect()
+
+  #
+  def test_configured_scripts_path(self) -> None:
+    """Loads scripts from the configured directory."""
+
+    #
+    with TemporaryDirectory() as directory:
+      config  = DatabaseConfig(".", "Bono", 120, scriptsPath=directory)
+      service = DatabaseService(config)
+      script  = Path(directory) / StoredProcedure.persistRaw.value
+      script.write_text("EXEC dbo.PersistRaw", encoding="utf-8")
+      self.assertEqual(service.LoadScript(StoredProcedure.persistRaw), "EXEC dbo.PersistRaw")
+
+  #
+  def test_missing_scripts_path(self) -> None:
+    """Rejects an unconfigured scripts directory."""
+    service = DatabaseService(DatabaseConfig(".", "Bono", 120))
+
+    #
+    with self.assertRaises(ValueError):
+      service.LoadScript(StoredProcedure.persistRaw)

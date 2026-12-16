@@ -42,4 +42,6 @@ class ConfigLoader:
         Path(handler["filename"]).parent.mkdir(parents=True, exist_ok=True)
 
     logging.config.dictConfig(config["logging"])
-    return AppConfig(StorageConfig(**config["storage"]), DatabaseConfig(**config["database"]))
+    databaseSettings = config["database"]
+    databaseSettings["scriptsPath"] = str((path.resolve().parent / databaseSettings["scriptsPath"]).resolve())
+    return AppConfig(StorageConfig(**config["storage"]), DatabaseConfig(**databaseSettings))

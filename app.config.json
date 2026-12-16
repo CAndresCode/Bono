@@ -40,6 +40,7 @@
     "timeoutSeconds": 120,
     "driver": "ODBC Driver 18 for SQL Server",
     "encrypt": true,
-    "trustServerCertificate": false
+    "trustServerCertificate": false,
+    "scriptsPath": "sql/execution"
   }
 }
