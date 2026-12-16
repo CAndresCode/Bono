@@ -1,0 +1,58 @@
+# NexusRaw development standards
+
+## Architecture and scope
+- Target Python 3.12.10 on Windows. Follow Clean Architecture and SOLID.
+- Refactor incrementally; preserve existing behavior unless explicitly approved. Formatting-only retroactive passes must preserve the existing architecture, component responsibilities, pipeline construction, public contracts (except approved naming conventions), and execution order. Report architectural or functional violations separately; do not correct them without explicit approval.
+- Discuss architectural decisions before implementation. Do not introduce unnecessary abstractions or dependencies.
+- SetupPipeline runs once per stint generation in a secondary thread. Preserve original screenshots. RapidOCR and ONNX Runtime are approved for setup recognition.
+- Inspect current source before changing it. Provide complete classes when requested.
+- Keep domain independent of infrastructure. Infrastructure organization: configuration/, enums/, models/, services/, steps/Nexus/, steps/Setup/; retain logging/ for logging-specific infrastructure.
+- WaitResult belongs in infrastructure/enums; Kernel32 and ShutdownSignal belong in infrastructure/services. Kernel32 encapsulates native Windows APIs; ShutdownSignal consumes Kernel32 and receives its event name via its constructor.
+
+## Python conventions
+- A Python file must define at most one class. This rule includes nested classes, enums, dataclasses, and test helpers. Files may contain no classes.
+- Use exactly two spaces per indentation level, including docstrings; no tabs.
+- Use lowerCamelCase for component filenames, including test filenames. Use PascalCase for classes, functions and methods.
+- All project-owned variables, parameters, attributes, constants and enum members must use lowerCamelCase, for example `myVar`, `stintId`, and `capturePath`. Do not use underscores as visibility prefixes or word separators. Encapsulation must follow component responsibilities and architectural boundaries.
+- Precede every function and method definition, including the first method of a class and nested functions, with one blank line followed by a standalone # at the definition indentation, immediately before the signature (or its first decorator).
+- Preserve names required by Python, external libraries and existing external contracts, such as `__init__`, `__enter__`, `__exit__`, `__name__`, `__init__.py`, `emit`, `close`, unittest `test_*` methods and native API names. Preserve language syntax such as the wildcard in `case _`.
+- Precede every `if`, `for`, `while`, `try`, `with` and `match` statement, including asynchronous variants and nested blocks, with a blank line followed by a standalone `#` at the statement indentation. Place directly related declarations, assignments and preparatory instructions after the separator and before the control statement, with no intervening blank lines. Continuation clauses (`elif`, `else`, `except`, `finally`, `case`) are part of the same structure and must not have independent separators. Preserve execution order and alignment within each logical block. This rule applies to block statements, not conditional expressions or comprehensions.
+- Use type annotations. Write documentation in English using Google-style docstrings, with two-space indentation levels.
+- In a block of adjacent type-annotated declarations at the same indentation, align all types at the first two-space tab stop strictly after the position immediately following the rightmost colon, leaving at least one space. Insert spaces after each colon to reach that column. Keep declarations separated by blank lines in independent blocks.
+- In a block of consecutive assignments at the same indentation, align the assignment operators at the first two-space tab stop strictly after the longest left-hand side, including any type annotation. Insert spaces before each assignment operator. A blank line separates independent blocks.
+- Every Python source file must have a header with author, creation date and purpose. Preserve existing author and creation date when editing.
+- Avoid magic numbers, unnecessary module globals and mutable class-level state. Keep intrinsic constants with their owning component; externalize genuinely configurable values.
+
+## Typed models and architectural ownership
+- Represent entities with known structures using explicitly typed classes or dataclasses. Access entity properties through attributes rather than string-based dictionary keys.
+- Dictionaries are permitted for typed indexed collections, serialization, deserialization and external interfaces that explicitly require them. Convert external representations to typed models at the boundary when internal code needs their fixed fields.
+- Every class, model, enum and data structure must comply with Clean Architecture and SOLID. Each component belongs to the layer responsible for its concept; dependencies point toward inner layers.
+- Prefer dataclasses for data-oriented models and conventional classes for behavior-oriented components. Avoid unnecessary models, abstractions, intermediate layers and duplicated representations.
+
+## Configuration and logging
+- app.config.json is the single configuration source for Python and NexusLauncher.ps1.
+- Use camelCase for NexusRaw-owned JSON keys, including lifecycle.shutdownEventName. Preserve externally defined keys and keyword arguments required by Python, dictConfig and native APIs. Preserve the existing benchmark report schema for compatibility with historical results.
+- Configure logging through logging.config.dictConfig(); do not map logging configuration into AppConfig.
+- Keep logging lifecycle and rotation responsibilities within logging infrastructure, not the telemetry pipeline.
+- Use a single NexusRaw daily destination by default; emit one DEBUG start/end pair per step per stint generation, not per acquisition iteration. Render game and pit states as descriptive enum names.
+- Use configurable section separators (default width 118, maximum width 180) at stint start and finish, including graceful shutdown. Use the assigned persistence directory identifier in finish messages when available. Do not add blank lines after stint separators; retain the blank line after the session footer only. Keep formatting in the logging handler.
+- Launch the PowerShell monitor invisibly through NexusLauncher.vbs in the interactive AMS2 user session.
+- Preserve daily log headers and footers, including rollover during idle periods and graceful shutdown.
+
+## Workflow and verification
+- main is stable; develop is the integration branch; use refactor/*, feature/* or fix/* branches for isolated changes.
+- Review changes and obtain approval for architectural decisions before implementing them. Do not merge into stable branches without approval.
+- Keep commits focused. Run relevant tests (python -m unittest discover -s tests -v) and report results and limitations accurately.
+- Validate native Windows APIs, PowerShell and live AMS2 acquisition on Windows; do not claim these were tested when they were not.
+
+## Coding standards enforcement
+- All coding standards apply to the entire codebase, including existing source files.
+- Whenever a standard is added or modified, review the entire repository and update all affected source files.
+- Preserve functional behavior when applying coding standards; report any exceptions or changes requiring architectural approval.
+- Keep formatting and convention changes separate from functional changes through dedicated commits.
+
+## Standard Library First
+
+Always prioritize the Python Standard Library over third-party dependencies. External libraries must only be introduced when the Standard Library cannot adequately satisfy a requirement or when measurable technical benefits justify their adoption.
+
+Any external dependency must be evaluated in terms of performance, security, maintainability, compatibility, and deployment complexity, and must receive explicit approval before implementation.
