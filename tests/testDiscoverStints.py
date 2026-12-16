@@ -27,7 +27,7 @@ class TestDiscoverStints(unittest.TestCase):
         (root / name).mkdir()
 
       (root / "003").touch()
-      result = DiscoverStints(StorageConfig(directory)).Process()
+      result = DiscoverStints(StorageConfig(directory)).Process(None)
       self.assertEqual([entry.stintId for entry in result], ["01", "02", "100"])
 
   #
@@ -40,4 +40,4 @@ class TestDiscoverStints(unittest.TestCase):
 
       #
       with self.assertRaises(FileNotFoundError):
-        discovery.Process()
+        discovery.Process(None)

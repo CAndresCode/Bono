@@ -1,27 +1,77 @@
 #=======================================================================================================================
 # Autor: Camilo Andrés Pérez Cubillos
 # Created: 2026-12-16
-# Purpose: Orchestrates the initial read-only ingestion discovery stage.
+# Purpose: Constructs and executes the ordered ingestion pipeline steps.
 #=======================================================================================================================
 import logging
-from collections.abc import Callable
+from time import perf_counter
 
-from domain.models.stintSource import StintSource
+# Domain
+from domain.configuration.storageConfig import StorageConfig
+
+# Application
+from application.abc.baseIngestionStep import BaseIngestionStep
+
+# Infrastructure
+from infrastructure.steps.Ingestion.discoverStints import DiscoverStints
 
 
 class IngestionPipeline:
-  """Coordinates discovery of candidate raw stints."""
+  """Coordinates the ordered ingestion steps."""
 
   #
-  def __init__(self, discoverStints: Callable[[], tuple[StintSource, ...]]) -> None:
-    """Receives the configured discovery operation."""
-    self.discoverStints  = discoverStints
-    self.logger          = logging.getLogger("Bono")
+  def __init__(self, config: StorageConfig) -> None:
+    """Initializes the pipeline and its processing steps.
+
+    Args:
+      config: Raw source storage configuration.
+    """
+    self.logger = logging.getLogger("Bono")
+
+    self.steps: list[BaseIngestionStep] = [
+      DiscoverStints(config)
+    ]
 
   #
-  def Execute(self) -> tuple[StintSource, ...]:
-    """Discovers candidates without importing or modifying raw data."""
-    self.logger.info("DiscoverStints start")
-    stints = self.discoverStints()
-    self.logger.info("DiscoverStints end | Candidates: %d", len(stints))
-    return stints
+  def Execute(self) -> object:
+    """Executes steps sequentially and returns the final result.
+
+    Returns:
+      Output of the last executed step, or None if processing stops.
+    """
+
+    #
+    result: object = None
+    for step in self.steps:
+
+      #
+      result = self.ExecuteStep(step, result)
+      if result is None:
+        break
+
+    return result
+
+  #
+  def ExecuteStep(self, step: BaseIngestionStep, data: object) -> object:
+    """Executes a step and records its duration.
+
+    Args:
+      step: Processing step to execute.
+      data: Output of the preceding step.
+
+    Returns:
+      Output of the current step.
+    """
+    stepName = type(step).__name__
+    self.logger.info("%s start", stepName)
+
+    #
+    start = perf_counter()
+    try:
+      result = step.Process(data)
+    except Exception:
+      self.logger.exception("%s failed", stepName)
+      raise
+
+    self.logger.info("%s end | Elapsed: %.3f s", stepName, perf_counter() - start)
+    return result

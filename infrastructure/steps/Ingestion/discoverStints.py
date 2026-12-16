@@ -8,8 +8,11 @@ from pathlib import Path
 from domain.configuration.storageConfig import StorageConfig
 from domain.models.stintSource import StintSource
 
+# Application
+from application.abc.baseIngestionStep import BaseIngestionStep
 
-class DiscoverStints:
+
+class DiscoverStints(BaseIngestionStep):
   """Discovers candidate stint directories, without inferring completion."""
 
   #
@@ -18,8 +21,11 @@ class DiscoverStints:
     self.path = Path(config.rawDataPath)
 
   #
-  def Process(self) -> tuple[StintSource, ...]:
+  def Process(self, data: object) -> tuple[StintSource, ...]:
     """Returns numbered directories in numerical order.
+
+    Args:
+      data: Unused input from the preceding step.
 
     Returns:
       Discovered stint candidates, including potentially active stints.

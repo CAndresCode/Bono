@@ -1,0 +1,55 @@
+#=======================================================================================================================
+# Autor: Camilo Andrés Pérez Cubillos
+# Created: 2026-12-16
+# Purpose: Verifies pipeline ownership and execution of ingestion steps.
+#=======================================================================================================================
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock
+
+from application.abc.baseIngestionStep import BaseIngestionStep
+from application.pipelines.ingestionPipeline import IngestionPipeline
+from domain.configuration.storageConfig import StorageConfig
+from infrastructure.steps.Ingestion.discoverStints import DiscoverStints
+
+
+class TestIngestionPipeline(unittest.TestCase):
+  """Tests construction and sequential execution of ingestion steps."""
+
+  #
+  def test_discovery(self) -> None:
+    """Constructs and executes the discovery step internally."""
+
+    #
+    with TemporaryDirectory() as directory:
+      (Path(directory) / "01").mkdir()
+      pipeline = IngestionPipeline(StorageConfig(directory))
+      self.assertEqual(len(pipeline.steps), 1)
+      self.assertIsInstance(pipeline.steps[0], DiscoverStints)
+      self.assertIsInstance(pipeline.steps[0], BaseIngestionStep)
+      self.assertEqual(pipeline.Execute()[0].stintId, "01")
+
+  #
+  def test_sequential_execution(self) -> None:
+    """Passes each step result to the next step."""
+    pipeline = IngestionPipeline(StorageConfig("."))
+    first    = Mock(spec=BaseIngestionStep)
+    second   = Mock(spec=BaseIngestionStep)
+    first.Process.return_value  = ("sample",)
+    second.Process.return_value = "done"
+    pipeline.steps = [first, second]
+    self.assertEqual(pipeline.Execute(), "done")
+    first.Process.assert_called_once_with(None)
+    second.Process.assert_called_once_with(("sample",))
+
+  #
+  def test_short_circuit(self) -> None:
+    """Stops execution when a step returns None."""
+    pipeline = IngestionPipeline(StorageConfig("."))
+    first    = Mock(spec=BaseIngestionStep)
+    second   = Mock(spec=BaseIngestionStep)
+    first.Process.return_value = None
+    pipeline.steps = [first, second]
+    self.assertIsNone(pipeline.Execute())
+    second.Process.assert_not_called()

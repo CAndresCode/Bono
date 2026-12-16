@@ -8,7 +8,6 @@ from pathlib import Path
 
 from application.pipelines.ingestionPipeline import IngestionPipeline
 from infrastructure.configuration.configLoader import ConfigLoader
-from infrastructure.steps.Ingestion.discoverStints import DiscoverStints
 
 
 #
@@ -17,10 +16,8 @@ def ExecuteBono() -> int:
 
   #
   try:
-    config    = ConfigLoader().Load(Path(__file__).resolve().parent / "app.config.json")
-    discovery = DiscoverStints(config)
-    pipeline  = IngestionPipeline(discovery.Process)
-    pipeline.Execute()
+    config = ConfigLoader().Load(Path(__file__).resolve().parent / "app.config.json")
+    IngestionPipeline(config).Execute()
   except (OSError, ValueError, TypeError, KeyError):
     logging.getLogger("Bono").exception("Bono execution failed")
     return 1
