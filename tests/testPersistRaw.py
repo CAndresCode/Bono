@@ -26,19 +26,19 @@ class TestPersistRaw(unittest.TestCase):
     sample, wheels, participants, exceptions = Ams2Decoder().Decode(bytes(payload), 1, "001.bin")
     batch = RawBatch(StintSource("01", Path("01")), (sample,), wheels, participants, exceptions)
     step  = PersistRaw(DatabaseConfig(".", "Bono", 120))
-    step.sqlServer = Mock()
-    step.sqlServer.Execute.return_value = ((1, 1),)
+    step.databaseService = Mock()
+    step.databaseService.Execute.return_value = ((1, 1),)
     self.assertEqual(step.Process(iter([batch])), 1)
-    step.sqlServer.Execute.assert_called_once()
-    step.sqlServer.Commit.assert_called_once()
-    step.sqlServer.Disconnect.assert_called_once()
+    step.databaseService.Execute.assert_called_once()
+    step.databaseService.Commit.assert_called_once()
+    step.databaseService.Disconnect.assert_called_once()
 
-    step.sqlServer.reset_mock()
-    step.sqlServer.Execute.return_value = ((1, 0),)
+    step.databaseService.reset_mock()
+    step.databaseService.Execute.return_value = ((1, 0),)
 
     #
     with self.assertRaises(ValueError):
       step.Process(iter([batch]))
 
-    step.sqlServer.Rollback.assert_called_once()
-    step.sqlServer.Commit.assert_not_called()
+    step.databaseService.Rollback.assert_called_once()
+    step.databaseService.Commit.assert_not_called()

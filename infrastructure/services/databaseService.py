@@ -1,7 +1,7 @@
 #=======================================================================================================================
 # Autor: Camilo Andrés Pérez Cubillos
 # Created: 2026-12-16
-# Purpose: Manages SQL Server connections and parameterized SQL script execution.
+# Purpose: Manages database connections and parameterized SQL script execution.
 #=======================================================================================================================
 from pathlib import Path
 from collections.abc import Sequence
@@ -12,8 +12,8 @@ from domain.configuration.databaseConfig import DatabaseConfig
 from infrastructure.models.sqlConnectionString import SqlConnectionString
 
 
-class SqlServer:
-  """Provides reusable SQL Server connection and execution operations."""
+class DatabaseService:
+  """Provides reusable database connection and execution operations."""
 
   #
   def __init__(self, config: DatabaseConfig) -> None:

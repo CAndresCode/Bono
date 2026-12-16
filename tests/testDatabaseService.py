@@ -9,17 +9,17 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from domain.configuration.databaseConfig import DatabaseConfig
-from infrastructure.services.sqlServer import SqlServer
+from infrastructure.services.databaseService import DatabaseService
 
 
-class TestSqlServer(unittest.TestCase):
+class TestDatabaseService(unittest.TestCase):
   """Tests the service without a live database."""
 
   #
-  @patch("infrastructure.services.sqlServer.pyodbc.connect")
+  @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_connection(self, connect) -> None:
     """Reuses a connection and closes it explicitly."""
-    service = SqlServer(DatabaseConfig(".", "Bono", 120))
+    service = DatabaseService(DatabaseConfig(".", "Bono", 120))
     service.Connect()
     service.Connect()
     connect.assert_called_once_with(
@@ -37,10 +37,10 @@ class TestSqlServer(unittest.TestCase):
     self.assertIsNone(service.connection)
 
   #
-  @patch("infrastructure.services.sqlServer.pyodbc.connect")
+  @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_execute(self, connect) -> None:
     """Reads SQL from disk and binds the binary parameter."""
-    service = SqlServer(DatabaseConfig(".", "Bono", 120))
+    service = DatabaseService(DatabaseConfig(".", "Bono", 120))
     service.Connect()
     cursor = connect.return_value.cursor.return_value
     cursor.description = (("result",),)
@@ -57,10 +57,10 @@ class TestSqlServer(unittest.TestCase):
     service.Disconnect()
 
   #
-  @patch("infrastructure.services.sqlServer.pyodbc.connect")
+  @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_collection(self, connect) -> None:
     """Passes the entire collection as one ODBC parameter."""
-    service = SqlServer(DatabaseConfig(".", "Bono", 120))
+    service = DatabaseService(DatabaseConfig(".", "Bono", 120))
     service.Connect()
     cursor = connect.return_value.cursor.return_value
     cursor.description = (("insertedCount",),)

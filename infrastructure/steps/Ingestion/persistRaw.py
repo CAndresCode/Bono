@@ -11,7 +11,7 @@ from dataclasses import astuple
 from application.abc.baseIngestionStep import BaseIngestionStep
 from domain.configuration.databaseConfig import DatabaseConfig
 from domain.models.rawBatch import RawBatch
-from infrastructure.services.sqlServer import SqlServer
+from infrastructure.services.databaseService import DatabaseService
 
 
 class PersistRaw(BaseIngestionStep):
@@ -20,7 +20,7 @@ class PersistRaw(BaseIngestionStep):
   #
   def __init__(self, config: DatabaseConfig) -> None:
     """Initializes the reusable SQL service."""
-    self.sqlServer   = SqlServer(config)
+    self.databaseService   = DatabaseService(config)
     self.scriptsPath = Path(__file__).resolve().parents[3] / "sql" / "execution"
     self.logger      = logging.getLogger("Bono")
 
@@ -43,10 +43,10 @@ class PersistRaw(BaseIngestionStep):
         if not isinstance(batch, RawBatch):
           raise TypeError("Expected RawBatch")
 
-        self.sqlServer.Connect()
+        self.databaseService.Connect()
         inserted += self.Persist(batch)
     finally:
-      self.sqlServer.Disconnect()
+      self.databaseService.Disconnect()
 
     self.logger.info("Verified newly inserted samples: %d", inserted)
     return inserted
@@ -61,7 +61,7 @@ class PersistRaw(BaseIngestionStep):
       wheels       = ["RawWheelCollection", "dbo", *(astuple(row) for row in batch.wheels)]
       participants = ["RawParticipantCollection", "dbo", *(astuple(row) for row in batch.participants)]
       exceptions   = ["RawValueExceptionCollection", "dbo", *(astuple(row) for row in batch.exceptions)]
-      rows         = self.sqlServer.Execute(self.scriptsPath / "persistRaw.sql", (
+      rows         = self.databaseService.Execute(self.scriptsPath / "persistRaw.sql", (
         batch.source.stintId, str(batch.source.path.resolve()), samples, wheels, participants, exceptions
       ))
 
@@ -74,8 +74,8 @@ class PersistRaw(BaseIngestionStep):
       if not 0 <= inserted <= len(batch.samples) or verified != len(batch.samples):
         raise ValueError("SQL verification failed")
 
-      self.sqlServer.Commit()
+      self.databaseService.Commit()
       return inserted
     except Exception:
-      self.sqlServer.Rollback()
+      self.databaseService.Rollback()
       raise
