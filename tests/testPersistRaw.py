@@ -12,6 +12,8 @@ from domain.configuration.databaseConfig import DatabaseConfig
 from domain.models.rawBatch import RawBatch
 from domain.models.stintSource import StintSource
 from infrastructure.enums.storedProcedure import StoredProcedure
+from infrastructure.models.tableParameter import TableParameter
+from infrastructure.models.tableTypeCatalog import TableTypeCatalog
 from infrastructure.services.ams2Decoder import Ams2Decoder
 from infrastructure.steps.Ingestion.persistRaw import PersistRaw
 
@@ -39,6 +41,11 @@ class TestPersistRaw(unittest.TestCase):
     self.assertEqual(step.Process(iter([batch])), 1)
     step.databaseService.Execute.assert_called_once()
     self.assertIs(step.databaseService.Execute.call_args.args[0], StoredProcedure.persistRaw)
+    parameters = step.databaseService.Execute.call_args.args[1]
+    self.assertEqual(parameters[2], TableParameter(TableTypeCatalog.rawSample, batch.samples))
+    self.assertEqual(parameters[3], TableParameter(TableTypeCatalog.rawWheel, batch.wheels))
+    self.assertEqual(parameters[4], TableParameter(TableTypeCatalog.rawParticipant, batch.participants))
+    self.assertEqual(parameters[5], TableParameter(TableTypeCatalog.rawValueException, batch.exceptions))
     step.databaseService.Commit.assert_not_called()
     step.databaseService.Disconnect.assert_called_once()
 

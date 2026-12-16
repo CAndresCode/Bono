@@ -4,6 +4,7 @@
 # Purpose: Manages database connections and parameterized SQL script execution.
 #=======================================================================================================================
 from pathlib import Path
+from dataclasses import astuple, is_dataclass
 from collections.abc import Callable, Sequence
 
 import pyodbc
@@ -11,6 +12,8 @@ import pyodbc
 from domain.configuration.databaseConfig import DatabaseConfig
 from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.models.sqlConnectionString import SqlConnectionString
+from infrastructure.models.tableParameter import TableParameter
+from infrastructure.models.tableTypeCatalog import TableTypeCatalog
 
 
 class DatabaseService:
@@ -108,7 +111,7 @@ class DatabaseService:
 
       #
       try:
-        cursor.execute(sql, *parameters)
+        cursor.execute(sql, *(self.SerializeParameter(parameter) for parameter in parameters))
         rows: tuple[tuple[object, ...], ...] = ()
         hasResult = False
 
@@ -162,7 +165,7 @@ class DatabaseService:
 
       #
       try:
-        cursor.executemany(sql, parameters)
+        cursor.executemany(sql, [tuple(self.SerializeParameter(parameter) for parameter in row) for row in parameters])
       finally:
         cursor.close()
 
@@ -170,6 +173,46 @@ class DatabaseService:
     except BaseException:
       self.Rollback()
       raise
+
+  #
+  def SerializeParameter(self, parameter: object) -> object:
+    """Converts typed parameters to the database driver representation.
+
+    Args:
+      parameter (object): Scalar or typed table parameter.
+
+    Returns:
+      object: Driver-compatible parameter.
+
+    Raises:
+      TypeError: If the table definition or row model is not supported.
+    """
+
+    #
+    if isinstance(parameter, TableParameter):
+      definition = parameter.definition
+
+      #
+      if definition not in (TableTypeCatalog.rawSample, TableTypeCatalog.rawWheel, TableTypeCatalog.rawParticipant, TableTypeCatalog.rawValueException):
+        raise TypeError("Unregistered table type definition")
+
+      #
+      rows: list[str | tuple[object, ...]] = [definition.name, definition.schema]
+      for row in parameter.rows:
+
+        #
+        if not is_dataclass(row) or isinstance(row, type):
+          raise TypeError("Expected a dataclass row")
+
+        rows.append(astuple(row))
+
+      return rows
+
+    #
+    if parameter is None or isinstance(parameter, (str, bytes, bool, int, float)):
+      return parameter
+
+    raise TypeError("Unsupported database parameter")
 
   #
   def LoadScript(self, procedure: StoredProcedure) -> str:

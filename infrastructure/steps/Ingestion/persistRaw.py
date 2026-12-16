@@ -5,13 +5,14 @@
 #=======================================================================================================================
 import logging
 from collections.abc import Iterator
-from dataclasses import astuple
 
 from application.abc.baseIngestionStep import BaseIngestionStep
 from domain.configuration.databaseConfig import DatabaseConfig
 from domain.models.rawBatch import RawBatch
 from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.services.databaseService import DatabaseService
+from infrastructure.models.tableParameter import TableParameter
+from infrastructure.models.tableTypeCatalog import TableTypeCatalog
 
 
 class PersistRaw(BaseIngestionStep):
@@ -78,10 +79,10 @@ class PersistRaw(BaseIngestionStep):
       ValueError: If the stored procedure returns an invalid verification result.
     """
 
-    samples      = ["RawSampleV14Collection", "dbo", *(astuple(row) for row in batch.samples)]
-    wheels       = ["RawWheelCollection", "dbo", *(astuple(row) for row in batch.wheels)]
-    participants = ["RawParticipantCollection", "dbo", *(astuple(row) for row in batch.participants)]
-    exceptions   = ["RawValueExceptionCollection", "dbo", *(astuple(row) for row in batch.exceptions)]
+    samples       = TableParameter(TableTypeCatalog.rawSample, batch.samples)
+    wheels        = TableParameter(TableTypeCatalog.rawWheel, batch.wheels)
+    participants  = TableParameter(TableTypeCatalog.rawParticipant, batch.participants)
+    exceptions    = TableParameter(TableTypeCatalog.rawValueException, batch.exceptions)
 
     #
     def ValidateResult(rows: tuple[tuple[object, ...], ...]) -> None:

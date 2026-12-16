@@ -11,6 +11,8 @@ from unittest.mock import patch
 from domain.configuration.databaseConfig import DatabaseConfig
 from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.services.databaseService import DatabaseService
+from infrastructure.models.tableParameter import TableParameter
+from infrastructure.models.tableTypeCatalog import TableTypeCatalog
 
 
 class TestDatabaseService(unittest.TestCase):
@@ -72,7 +74,7 @@ class TestDatabaseService(unittest.TestCase):
     cursor.description = (("insertedCount",),)
     cursor.fetchall.return_value = [(1,)]
     cursor.nextset.return_value = None
-    samples = ["RawSampleCollection", "dbo", ("root/01", 1, "01", "001.bin", b"abc")]
+    samples = TableParameter(TableTypeCatalog.rawSample, ())
 
     #
     with TemporaryDirectory() as directory:
@@ -82,7 +84,7 @@ class TestDatabaseService(unittest.TestCase):
       script.write_text("{CALL dbo.PersistRaw (?)}", encoding="utf-8")
       self.assertEqual(service.Execute(StoredProcedure.persistRaw, (samples,)), ((1,),))
 
-    cursor.execute.assert_called_once_with("{CALL dbo.PersistRaw (?)}", samples)
+    cursor.execute.assert_called_once_with("{CALL dbo.PersistRaw (?)}", ["RawSampleV14Collection", "dbo"])
     service.Disconnect()
 
   #
@@ -209,3 +211,20 @@ class TestDatabaseService(unittest.TestCase):
     #
     with self.assertRaises(ValueError):
       service.LoadScript(StoredProcedure.persistRaw)
+
+  #
+  def test_invalid_table_row(self) -> None:
+    """Rejects a row that does not match the table definition."""
+
+    #
+    with self.assertRaises(TypeError):
+      TableParameter(TableTypeCatalog.rawSample, ("invalid",))
+
+  #
+  def test_raw_table_list_rejected(self) -> None:
+    """Rejects untyped lists at the database boundary."""
+    service = DatabaseService(DatabaseConfig(".", "Bono", 120))
+
+    #
+    with self.assertRaises(TypeError):
+      service.SerializeParameter(["RawSampleV14Collection", "dbo"])
