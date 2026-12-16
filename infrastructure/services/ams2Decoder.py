@@ -25,9 +25,9 @@ class Ams2Decoder:
   #
   def Decode(
     self,
-    payload: bytes,
-    sampleIndex: int,
-    fileName: str
+    payload:      bytes,
+    sampleIndex:  int,
+    fileName:     str
   ) -> tuple[
     RawSample,
     tuple[RawWheel, ...],
@@ -109,12 +109,12 @@ class Ams2Decoder:
   #
   def ReadFields(
     self,
-    payload: bytes,
-    fields: tuple[Ams2Field, ...],
-    sampleIndex: int,
-    scope: RecordScope,
-    slot: int,
-    exceptions: list[RawValueException]
+    payload:      bytes,
+    fields:       tuple[Ams2Field, ...],
+    sampleIndex:  int,
+    scope:        RecordScope,
+    slot:         int,
+    exceptions:   list[RawValueException]
   ) -> tuple[object, ...]:
     """Reads fields and preserves special float and boolean representations.
 

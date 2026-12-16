@@ -93,8 +93,8 @@ class DatabaseService:
   #
   def Execute(
     self,
-    procedure: StoredProcedure,
-    parameters: Sequence[DatabaseParameter] | object = (),
+    procedure:      StoredProcedure,
+    parameters:     Sequence[DatabaseParameter] | object = (),
     validateResult: Callable[[DatabaseRows], None] | None = None
   ) -> DatabaseRows:
     """Executes a parameterized SQL script in a transaction and returns its result rows.

@@ -69,7 +69,7 @@ class TestPersistRaw(unittest.TestCase):
     step.databaseService = Mock()
     #
     def Execute(
-      procedure: StoredProcedure,
+      procedure:  StoredProcedure,
       parameters: PersistRawParameters,
       validateResult
     ) -> tuple[tuple[int, int], ...]:
@@ -93,7 +93,7 @@ class TestPersistRaw(unittest.TestCase):
     step.databaseService.reset_mock()
     #
     def ExecuteInvalid(
-      procedure: StoredProcedure,
+      procedure:  StoredProcedure,
       parameters: PersistRawParameters,
       validateResult
     ) -> tuple[tuple[int, int], ...]:
