@@ -13,6 +13,8 @@ from application.pipelines.ingestionPipeline import IngestionPipeline
 from domain.configuration.storageConfig import StorageConfig
 from domain.configuration.appConfig import AppConfig
 from domain.configuration.databaseConfig import DatabaseConfig
+from domain.configuration.diagnosticsConfig import DiagnosticsConfig
+from domain.enums.databaseAuthentication import DatabaseAuthentication
 from infrastructure.steps.Ingestion.readRaw import ReadRaw
 from infrastructure.steps.Ingestion.persistRaw import PersistRaw
 from infrastructure.steps.Ingestion.discoverStints import DiscoverStints
@@ -28,7 +30,7 @@ class TestIngestionPipeline(unittest.TestCase):
     #
     with TemporaryDirectory() as directory:
       (Path(directory) / "01").mkdir()
-      pipeline = IngestionPipeline(AppConfig(StorageConfig(directory), DatabaseConfig(".", "Bono", 120)))
+      pipeline = IngestionPipeline(AppConfig(StorageConfig(directory, 500), DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, "", DatabaseAuthentication.windows), DiagnosticsConfig("Bono", "%s start", "%s failed", "%s end | Elapsed: %.3f s", "Verified: %d", "Failed")))
       self.assertEqual(len(pipeline.steps), 3)
       self.assertIsInstance(pipeline.steps[0], DiscoverStints)
       self.assertIsInstance(pipeline.steps[0], BaseIngestionStep)
@@ -39,7 +41,7 @@ class TestIngestionPipeline(unittest.TestCase):
   #
   def test_sequential_execution(self) -> None:
     """Passes each step result to the next step."""
-    pipeline = IngestionPipeline(AppConfig(StorageConfig("."), DatabaseConfig(".", "Bono", 120)))
+    pipeline = IngestionPipeline(AppConfig(StorageConfig(".", 500), DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, "", DatabaseAuthentication.windows), DiagnosticsConfig("Bono", "%s start", "%s failed", "%s end | Elapsed: %.3f s", "Verified: %d", "Failed")))
     first    = Mock(spec=BaseIngestionStep)
     second   = Mock(spec=BaseIngestionStep)
     first.Process.return_value  = ("sample",)
@@ -52,7 +54,7 @@ class TestIngestionPipeline(unittest.TestCase):
   #
   def test_short_circuit(self) -> None:
     """Stops execution when a step returns None."""
-    pipeline = IngestionPipeline(AppConfig(StorageConfig("."), DatabaseConfig(".", "Bono", 120)))
+    pipeline = IngestionPipeline(AppConfig(StorageConfig(".", 500), DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, "", DatabaseAuthentication.windows), DiagnosticsConfig("Bono", "%s start", "%s failed", "%s end | Elapsed: %.3f s", "Verified: %d", "Failed")))
     first    = Mock(spec=BaseIngestionStep)
     second   = Mock(spec=BaseIngestionStep)
     first.Process.return_value = None

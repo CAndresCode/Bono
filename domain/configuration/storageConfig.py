@@ -11,17 +11,16 @@ class StorageConfig:
   """Defines the source location and ingestion limits."""
 
   rawDataPath:  str
-  batchSize:    int = 500
-  sampleSize:   int = 20700
+  batchSize:    int
 
   #
   def __post_init__(self) -> None:
-    """Validates the configured batch and sample sizes.
+    """Validates the configured batch size.
 
     Raises:
-      ValueError: If the configured batch or sample size is not positive.
+      ValueError: If the configured batch size is not positive.
     """
 
     #
-    if self.batchSize <= 0 or self.sampleSize <= 0:
-      raise ValueError("Batch and sample sizes must be positive")
+    if self.batchSize <= 0:
+      raise ValueError("Batch size must be positive")

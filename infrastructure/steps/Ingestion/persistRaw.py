@@ -8,25 +8,31 @@ from collections.abc import Iterator
 
 from application.abc.baseIngestionStep import BaseIngestionStep
 from domain.configuration.databaseConfig import DatabaseConfig
+from domain.configuration.diagnosticsConfig import DiagnosticsConfig
 from domain.models.rawBatch import RawBatch
 from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.services.databaseService import DatabaseService
 from infrastructure.models.tableParameter import TableParameter
 from infrastructure.models.tableTypeCatalog import TableTypeCatalog
+from infrastructure.models.persistRawParameters import PersistRawParameters
+from infrastructure.models.persistRawResult import PersistRawResult
+from infrastructure.models.databaseParameterTypes import DatabaseRows
 
 
 class PersistRaw(BaseIngestionStep):
   """Passes complete collections to SQL Server."""
 
   #
-  def __init__(self, config: DatabaseConfig) -> None:
+  def __init__(self, config: DatabaseConfig, diagnostics: DiagnosticsConfig) -> None:
     """Initializes the reusable database service.
 
     Args:
       config (DatabaseConfig): Database connection settings.
+      diagnostics (DiagnosticsConfig): Application diagnostics settings.
     """
     self.databaseService  = DatabaseService(config)
-    self.logger           = logging.getLogger("Bono")
+    self.diagnostics      = diagnostics
+    self.logger           = logging.getLogger(diagnostics.loggerName)
 
   #
   def Process(self, data: object) -> int:
@@ -62,7 +68,7 @@ class PersistRaw(BaseIngestionStep):
     finally:
       self.databaseService.Disconnect()
 
-    self.logger.info("Verified newly inserted samples: %d", inserted)
+    self.logger.info(self.diagnostics.persisted, inserted)
     return inserted
 
   #
@@ -79,33 +85,51 @@ class PersistRaw(BaseIngestionStep):
       ValueError: If the stored procedure returns an invalid verification result.
     """
 
-    samples       = TableParameter(TableTypeCatalog.rawSample, batch.samples)
-    wheels        = TableParameter(TableTypeCatalog.rawWheel, batch.wheels)
-    participants  = TableParameter(TableTypeCatalog.rawParticipant, batch.participants)
-    exceptions    = TableParameter(TableTypeCatalog.rawValueException, batch.exceptions)
+    parameters = PersistRawParameters(
+      sourceStintId = batch.source.stintId,
+      sourcePath    = str(batch.source.path.resolve()),
+      samples       = TableParameter(TableTypeCatalog.rawSample, batch.samples),
+      wheels        = TableParameter(TableTypeCatalog.rawWheel, batch.wheels),
+      participants  = TableParameter(TableTypeCatalog.rawParticipant, batch.participants),
+      exceptions    = TableParameter(TableTypeCatalog.rawValueException, batch.exceptions)
+    )
 
     #
-    def ValidateResult(rows: tuple[tuple[object, ...], ...]) -> None:
+    def ValidateResult(rows: DatabaseRows) -> None:
       """Validates the stored procedure result before committing.
 
       Args:
-        rows (tuple[tuple[object, ...], ...]): Stored procedure result rows.
+        rows (DatabaseRows): Stored procedure result rows.
 
       Raises:
         ValueError: If the result does not confirm the full batch.
       """
+      result = self.ParseResult(rows)
 
       #
-      if len(rows) != 1 or len(rows[0]) != 2:
-        raise ValueError("Unexpected SQL verification result")
-
-      #
-      inserted, verified = map(int, rows[0])
-      if not 0 <= inserted <= len(batch.samples) or verified != len(batch.samples):
+      if not 0 <= result.insertedCount <= len(batch.samples) or result.verifiedCount != len(batch.samples):
         raise ValueError("SQL verification failed")
 
-    rows = self.databaseService.Execute(StoredProcedure.persistRaw, (
-      batch.source.stintId, str(batch.source.path.resolve()), samples, wheels, participants, exceptions
-    ), validateResult=ValidateResult)
+    rows = self.databaseService.Execute(StoredProcedure.persistRaw, parameters, validateResult=ValidateResult)
+    return self.ParseResult(rows).insertedCount
 
-    return int(rows[0][0])
+  #
+  def ParseResult(self, rows: DatabaseRows) -> PersistRawResult:
+    """Converts the database result into a typed persistence result.
+
+    Args:
+      rows (DatabaseRows): Result rows from the database boundary.
+
+    Returns:
+      PersistRawResult: Named persistence counts.
+
+    Raises:
+      ValueError: If the returned result does not match its contract.
+    """
+
+    #
+    match rows:
+      case ((int(insertedCount), int(verifiedCount)),):
+        return PersistRawResult(insertedCount, verifiedCount)
+      case _:
+        raise ValueError("Unexpected SQL verification result")

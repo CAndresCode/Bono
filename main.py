@@ -5,28 +5,38 @@
 #=======================================================================================================================
 import logging
 from pathlib import Path
+from typing import Final
+
+from infrastructure.enums.exitCode import ExitCode
 
 from application.pipelines.ingestionPipeline import IngestionPipeline
 from infrastructure.configuration.configLoader import ConfigLoader
 
 
 #
-def ExecuteBono() -> int:
+def ExecuteBono() -> ExitCode:
   """Executes raw ingestion.
 
   Returns:
-    int: Zero on success, or one if execution fails.
+    ExitCode: Application execution status.
   """
 
   #
   try:
-    config = ConfigLoader().Load(Path(__file__).resolve().parent / "app.config.json")
+    configName: Final[str] = "app.config.json"
+    config = ConfigLoader().Load(Path(__file__).resolve().parent / configName)
+  except Exception:
+    logging.exception("Unable to initialize application configuration")
+    return ExitCode.failure
+
+  #
+  try:
     IngestionPipeline(config).Execute()
   except Exception:
-    logging.getLogger("Bono").exception("Bono execution failed")
-    return 1
+    logging.getLogger(config.diagnostics.loggerName).exception(config.diagnostics.executionFailure)
+    return ExitCode.failure
 
-  return 0
+  return ExitCode.success
 
 
 #

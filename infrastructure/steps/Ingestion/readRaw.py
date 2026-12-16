@@ -4,6 +4,9 @@
 # Purpose: Reads and decodes complete V14 captures in bounded batches.
 #=======================================================================================================================
 from collections.abc import Iterator
+from typing import Final
+
+from infrastructure.models.ams2SharedMemoryV14 import Ams2SharedMemoryV14
 
 from application.abc.baseIngestionStep import BaseIngestionStep
 from domain.configuration.storageConfig import StorageConfig
@@ -18,6 +21,8 @@ from infrastructure.services.ams2Decoder import Ams2Decoder
 
 class ReadRaw(BaseIngestionStep):
   """Reads original fields without normalization."""
+
+  sourceExtension: Final[str] = ".bin"
 
   #
   def __init__(self, config: StorageConfig) -> None:
@@ -73,7 +78,7 @@ class ReadRaw(BaseIngestionStep):
 
       #
       entries = sorted(
-        (entry for entry in stint.path.iterdir() if entry.is_file() and entry.suffix.lower() == ".bin"),
+        (entry for entry in stint.path.iterdir() if entry.is_file() and entry.suffix.lower() == self.sourceExtension),
         key=lambda entry: (int(entry.stem), entry.name)
       )
       for entry in entries:
@@ -82,7 +87,7 @@ class ReadRaw(BaseIngestionStep):
         before  = entry.stat()
         payload = entry.read_bytes()
         after   = entry.stat()
-        if before.st_size != after.st_size or before.st_mtime_ns != after.st_mtime_ns or len(payload) != self.config.sampleSize:
+        if before.st_size != after.st_size or before.st_mtime_ns != after.st_mtime_ns or len(payload) != Ams2SharedMemoryV14.sampleSize:
           raise ValueError(f"Incomplete or changing source: {entry}")
 
         sample, wheelRows, participantRows, exceptionRows = self.decoder.Decode(payload, int(entry.stem), entry.name)

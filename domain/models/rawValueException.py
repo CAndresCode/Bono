@@ -5,13 +5,15 @@
 #=======================================================================================================================
 from dataclasses import dataclass
 
+from domain.enums.recordScope import RecordScope
+
 
 @dataclass(frozen=True, slots=True)
 class RawValueException:
   """Preserves exceptional source values."""
 
   sampleIndex:  int
-  scope:        int
+  scope:        RecordScope
   slotIndex:    int
   fieldName:    str
   rawBits:      bytes

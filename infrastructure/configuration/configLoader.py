@@ -9,6 +9,8 @@ from pathlib import Path
 
 from domain.configuration.appConfig import AppConfig
 from domain.configuration.databaseConfig import DatabaseConfig
+from domain.configuration.diagnosticsConfig import DiagnosticsConfig
+from domain.enums.databaseAuthentication import DatabaseAuthentication
 from domain.configuration.storageConfig import StorageConfig
 
 
@@ -44,4 +46,5 @@ class ConfigLoader:
     logging.config.dictConfig(config["logging"])
     databaseSettings = config["database"]
     databaseSettings["scriptsPath"] = str((path.resolve().parent / databaseSettings["scriptsPath"]).resolve())
-    return AppConfig(StorageConfig(**config["storage"]), DatabaseConfig(**databaseSettings))
+    databaseSettings["authentication"] = DatabaseAuthentication(databaseSettings["authentication"])
+    return AppConfig(StorageConfig(**config["storage"]), DatabaseConfig(**databaseSettings), DiagnosticsConfig(**config["diagnostics"]))

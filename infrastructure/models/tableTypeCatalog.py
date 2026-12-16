@@ -20,3 +20,24 @@ class TableTypeCatalog:
   rawWheel:           Final[TableTypeDefinition[RawWheel]]           = TableTypeDefinition(TableType.rawWheel, "dbo", "RawWheelCollection", RawWheel)
   rawParticipant:     Final[TableTypeDefinition[RawParticipant]]     = TableTypeDefinition(TableType.rawParticipant, "dbo", "RawParticipantCollection", RawParticipant)
   rawValueException:  Final[TableTypeDefinition[RawValueException]]  = TableTypeDefinition(TableType.rawValueException, "dbo", "RawValueExceptionCollection", RawValueException)
+
+  #
+  @classmethod
+  def Contains(cls, definition: TableTypeDefinition[object]) -> bool:
+    """Checks whether the supplied definition is registered.
+
+    Args:
+      definition (TableTypeDefinition[object]): Definition to validate.
+
+    Returns:
+      bool: Whether the catalog contains an equivalent definition.
+    """
+
+    #
+    for candidate in vars(cls).values():
+
+      #
+      if isinstance(candidate, TableTypeDefinition) and candidate == definition:
+        return True
+
+    return False

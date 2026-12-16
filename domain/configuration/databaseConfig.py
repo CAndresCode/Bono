@@ -5,6 +5,8 @@
 #=======================================================================================================================
 from dataclasses import dataclass
 
+from domain.enums.databaseAuthentication import DatabaseAuthentication
+
 
 @dataclass(frozen=True, slots=True)
 class DatabaseConfig:
@@ -13,7 +15,8 @@ class DatabaseConfig:
   server:                  str
   database:                str
   timeoutSeconds:          int
-  driver:                  str = "ODBC Driver 18 for SQL Server"
-  encrypt:                 bool = True
-  trustServerCertificate:  bool = False
-  scriptsPath:             str = ""
+  driver:                  str
+  encrypt:                 bool
+  trustServerCertificate:  bool
+  scriptsPath:             str
+  authentication:          DatabaseAuthentication

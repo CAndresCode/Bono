@@ -30,6 +30,7 @@
 - Prefer dataclasses for data-oriented models and conventional classes for behavior-oriented components. Avoid unnecessary models, abstractions, intermediate layers and duplicated representations.
 
 ## Database transactions
+- Model procedure-specific arguments and results with typed dataclasses. Convert external positional result rows at the persistence boundary. Register table definitions only in TableTypeCatalog; DatabaseService must not enumerate telemetry-specific table types.
 - Identify table types with TableType enum members using auto(). Centralize physical schema, name and row model in immutable generic TableTypeDefinition instances in TableTypeCatalog. These are persistence contracts, not configurable settings.
 - Pass TVPs as generic TableParameter models with validated row types. Only DatabaseService may serialize them to the driver-specific representation. Never construct heterogeneous TVP lists in steps.
 - Register every callable stored procedure in the StoredProcedure enum in infrastructure/enums/storedProcedure.py. Its value identifies the SQL execution script. DatabaseService.Execute and ExecuteMany must accept enum members only; callers must not pass raw procedure names, SQL strings or script paths. DatabaseService resolves execution scripts internally using database.scriptsPath from app.config.json. Relative paths are resolved against the configuration file directory; absolute paths are supported. Do not hardcode the SQL scripts directory in application code.
@@ -38,6 +39,8 @@
 - Stored procedures must propagate errors and must not independently commit a transaction owned by DatabaseService. Keep SQL statements in dedicated SQL files.
 
 ## Configuration and logging
+- All operating settings are required in app.config.json; do not duplicate them with silent defaults in configuration models. Keep protocol sizes, offsets, physical SQL identifiers and mandatory transaction behavior in their owning components. Use enums for binary field types, record scopes and process exit codes.
+- Configure application diagnostics logger names and message templates through the diagnostics node; use dictConfig for logging levels, handlers and formatting. Bootstrap errors before configuration is loaded may use a fixed diagnostic message.
 - app.config.json is the single configuration source for Python and NexusLauncher.ps1.
 - Use camelCase for NexusRaw-owned JSON keys, including lifecycle.shutdownEventName. Preserve externally defined keys and keyword arguments required by Python, dictConfig and native APIs. Preserve the existing benchmark report schema for compatibility with historical results.
 - Configure logging through logging.config.dictConfig(); do not map logging configuration into AppConfig.

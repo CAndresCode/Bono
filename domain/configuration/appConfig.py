@@ -6,6 +6,7 @@
 from dataclasses import dataclass
 
 from domain.configuration.databaseConfig import DatabaseConfig
+from domain.configuration.diagnosticsConfig import DiagnosticsConfig
 from domain.configuration.storageConfig import StorageConfig
 
 
@@ -13,5 +14,6 @@ from domain.configuration.storageConfig import StorageConfig
 class AppConfig:
   """Groups storage and database settings."""
 
-  storage:   StorageConfig
-  database:  DatabaseConfig
+  storage:      StorageConfig
+  database:     DatabaseConfig
+  diagnostics:  DiagnosticsConfig

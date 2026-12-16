@@ -28,12 +28,13 @@ class IngestionPipeline:
     Args:
       config (AppConfig): Root application configuration.
     """
-    self.logger = logging.getLogger("Bono")
+    self.diagnostics  = config.diagnostics
+    self.logger       = logging.getLogger(self.diagnostics.loggerName)
 
     self.steps: list[BaseIngestionStep] = [
       DiscoverStints(config.storage),
       ReadRaw(config.storage),
-      PersistRaw(config.database)
+      PersistRaw(config.database, config.diagnostics)
     ]
 
   #
@@ -67,15 +68,15 @@ class IngestionPipeline:
       object: Output of the current step.
     """
     stepName = type(step).__name__
-    self.logger.info("%s start", stepName)
+    self.logger.info(self.diagnostics.stepStart, stepName)
 
     #
     start = perf_counter()
     try:
       result = step.Process(data)
     except Exception:
-      self.logger.exception("%s failed", stepName)
+      self.logger.exception(self.diagnostics.stepFailure, stepName)
       raise
 
-    self.logger.info("%s end | Elapsed: %.3f s", stepName, perf_counter() - start)
+    self.logger.info(self.diagnostics.stepEnd, stepName, perf_counter() - start)
     return result

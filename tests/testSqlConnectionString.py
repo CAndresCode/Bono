@@ -6,6 +6,7 @@
 import unittest
 
 from domain.configuration.databaseConfig import DatabaseConfig
+from domain.enums.databaseAuthentication import DatabaseAuthentication
 from infrastructure.models.sqlConnectionString import SqlConnectionString
 
 
@@ -15,7 +16,7 @@ class TestSqlConnectionString(unittest.TestCase):
   #
   def test_default_settings(self) -> None:
     """Preserves the existing connection string contract."""
-    config = DatabaseConfig(".", "Bono", 120)
+    config = DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, "", DatabaseAuthentication.windows)
     self.assertEqual(
       SqlConnectionString(config).Build(),
       "DRIVER={ODBC Driver 18 for SQL Server};SERVER={.};DATABASE={Bono};"
@@ -25,7 +26,7 @@ class TestSqlConnectionString(unittest.TestCase):
   #
   def test_escape_and_flags(self) -> None:
     """Escapes delimiters and preserves configured security flags."""
-    config = DatabaseConfig("host;instance}", "Bono", 120, encrypt=False, trustServerCertificate=True)
+    config = DatabaseConfig("host;instance}", "Bono", 120, "ODBC Driver 18 for SQL Server", False, True, "", DatabaseAuthentication.windows)
     self.assertEqual(
       SqlConnectionString(config).Build(),
       "DRIVER={ODBC Driver 18 for SQL Server};SERVER={host;instance}}};DATABASE={Bono};"

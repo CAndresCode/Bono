@@ -28,7 +28,7 @@ class TestReadRaw(unittest.TestCase):
       struct.pack_into("<f", payload, 6848, 35.5)
       (path / "010.bin").write_bytes(payload)
       (path / "002.bin").write_bytes(payload)
-      reader  = ReadRaw(StorageConfig(directory, 1, 20700))
+      reader  = ReadRaw(StorageConfig(directory, 1))
       batches = list(reader.Process((StintSource("01", path),)))
       self.assertEqual([batch.samples[0].sampleIndex for batch in batches], [2, 10])
       self.assertEqual(batches[0].samples[0].speed, 35.5)

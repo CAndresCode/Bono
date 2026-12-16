@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from domain.configuration.databaseConfig import DatabaseConfig
+from domain.enums.databaseAuthentication import DatabaseAuthentication
 from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.services.databaseService import DatabaseService
 from infrastructure.models.tableParameter import TableParameter
@@ -22,7 +23,7 @@ class TestDatabaseService(unittest.TestCase):
   @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_connection(self, connect) -> None:
     """Reuses a connection and closes it explicitly."""
-    service = DatabaseService(DatabaseConfig(".", "Bono", 120))
+    service = DatabaseService(DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, "", DatabaseAuthentication.windows))
     service.Connect()
     service.Connect()
     connect.assert_called_once_with(
@@ -43,7 +44,7 @@ class TestDatabaseService(unittest.TestCase):
   @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_execute(self, connect) -> None:
     """Reads SQL from disk and binds the binary parameter."""
-    service = DatabaseService(DatabaseConfig(".", "Bono", 120))
+    service = DatabaseService(DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, "", DatabaseAuthentication.windows))
     service.Connect()
     cursor = connect.return_value.cursor.return_value
     cursor.description = (("result",),)
@@ -52,7 +53,7 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
-      service.config      = DatabaseConfig(".", "Bono", 120, scriptsPath=directory)
+      service.config      = DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, directory, DatabaseAuthentication.windows)
       service.scriptsPath = Path(service.config.scriptsPath)
       script = service.scriptsPath / StoredProcedure.persistRaw.value
       script.write_text("EXEC dbo.Example ?", encoding="utf-8")
@@ -68,7 +69,7 @@ class TestDatabaseService(unittest.TestCase):
   @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_collection(self, connect) -> None:
     """Passes the entire collection as one ODBC parameter."""
-    service = DatabaseService(DatabaseConfig(".", "Bono", 120))
+    service = DatabaseService(DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, "", DatabaseAuthentication.windows))
     service.Connect()
     cursor = connect.return_value.cursor.return_value
     cursor.description = (("insertedCount",),)
@@ -78,7 +79,7 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
-      service.config      = DatabaseConfig(".", "Bono", 120, scriptsPath=directory)
+      service.config      = DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, directory, DatabaseAuthentication.windows)
       service.scriptsPath = Path(service.config.scriptsPath)
       script = service.scriptsPath / StoredProcedure.persistRaw.value
       script.write_text("{CALL dbo.PersistRaw (?)}", encoding="utf-8")
@@ -91,7 +92,7 @@ class TestDatabaseService(unittest.TestCase):
   @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_execute_validation_failure(self, connect) -> None:
     """Rolls back when result validation fails."""
-    service = DatabaseService(DatabaseConfig(".", "Bono", 120))
+    service = DatabaseService(DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, "", DatabaseAuthentication.windows))
     service.Connect()
     cursor = connect.return_value.cursor.return_value
     cursor.description = (("result",),)
@@ -105,7 +106,7 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
-      service.config      = DatabaseConfig(".", "Bono", 120, scriptsPath=directory)
+      service.config      = DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, directory, DatabaseAuthentication.windows)
       service.scriptsPath = Path(service.config.scriptsPath)
       script = service.scriptsPath / StoredProcedure.persistRaw.value
       script.write_text("EXEC dbo.Example", encoding="utf-8")
@@ -123,13 +124,13 @@ class TestDatabaseService(unittest.TestCase):
   @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_execute_many_transaction(self, connect) -> None:
     """Commits successful batches and rolls back failed batches."""
-    service = DatabaseService(DatabaseConfig(".", "Bono", 120))
+    service = DatabaseService(DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, "", DatabaseAuthentication.windows))
     service.Connect()
     cursor = connect.return_value.cursor.return_value
 
     #
     with TemporaryDirectory() as directory:
-      service.config      = DatabaseConfig(".", "Bono", 120, scriptsPath=directory)
+      service.config      = DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, directory, DatabaseAuthentication.windows)
       service.scriptsPath = Path(service.config.scriptsPath)
       script = service.scriptsPath / StoredProcedure.persistRaw.value
       script.write_text("EXEC dbo.Example ?", encoding="utf-8")
@@ -150,7 +151,7 @@ class TestDatabaseService(unittest.TestCase):
   @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_commit_failure(self, connect) -> None:
     """Attempts rollback when commit fails."""
-    service = DatabaseService(DatabaseConfig(".", "Bono", 120))
+    service = DatabaseService(DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, "", DatabaseAuthentication.windows))
     service.Connect()
     cursor = connect.return_value.cursor.return_value
     cursor.description = None
@@ -159,7 +160,7 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
-      service.config      = DatabaseConfig(".", "Bono", 120, scriptsPath=directory)
+      service.config      = DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, directory, DatabaseAuthentication.windows)
       service.scriptsPath = Path(service.config.scriptsPath)
       script = service.scriptsPath / StoredProcedure.persistRaw.value
       script.write_text("EXEC dbo.Example", encoding="utf-8")
@@ -175,7 +176,7 @@ class TestDatabaseService(unittest.TestCase):
   @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_invalid_procedure(self, connect) -> None:
     """Rejects arbitrary strings and paths before executing SQL."""
-    service = DatabaseService(DatabaseConfig(".", "Bono", 120))
+    service = DatabaseService(DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, "", DatabaseAuthentication.windows))
     service.Connect()
 
     #
@@ -197,7 +198,7 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
-      config  = DatabaseConfig(".", "Bono", 120, scriptsPath=directory)
+      config  = DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, directory, DatabaseAuthentication.windows)
       service = DatabaseService(config)
       script  = Path(directory) / StoredProcedure.persistRaw.value
       script.write_text("EXEC dbo.PersistRaw", encoding="utf-8")
@@ -206,7 +207,7 @@ class TestDatabaseService(unittest.TestCase):
   #
   def test_missing_scripts_path(self) -> None:
     """Rejects an unconfigured scripts directory."""
-    service = DatabaseService(DatabaseConfig(".", "Bono", 120))
+    service = DatabaseService(DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, "", DatabaseAuthentication.windows))
 
     #
     with self.assertRaises(ValueError):
@@ -223,7 +224,7 @@ class TestDatabaseService(unittest.TestCase):
   #
   def test_raw_table_list_rejected(self) -> None:
     """Rejects untyped lists at the database boundary."""
-    service = DatabaseService(DatabaseConfig(".", "Bono", 120))
+    service = DatabaseService(DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, "", DatabaseAuthentication.windows))
 
     #
     with self.assertRaises(TypeError):

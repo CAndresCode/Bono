@@ -5,13 +5,15 @@
 #=======================================================================================================================
 from dataclasses import dataclass
 
+from infrastructure.enums.binaryFieldType import BinaryFieldType
+
 
 @dataclass(frozen=True, slots=True)
 class Ams2Field:
   """Identifies a field within a Shared Memory V14 capture."""
 
   name:      str
-  kind:      str
+  kind:      BinaryFieldType
   offset:    int
   byteSize:  int
   stride:    int

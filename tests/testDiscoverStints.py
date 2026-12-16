@@ -27,7 +27,7 @@ class TestDiscoverStints(unittest.TestCase):
         (root / name).mkdir()
 
       (root / "003").touch()
-      result = DiscoverStints(StorageConfig(directory)).Process(None)
+      result = DiscoverStints(StorageConfig(directory, 500)).Process(None)
       self.assertEqual([entry.stintId for entry in result], ["01", "02", "100"])
 
   #
@@ -36,7 +36,7 @@ class TestDiscoverStints(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
-      discovery = DiscoverStints(StorageConfig(str(Path(directory) / "missing")))
+      discovery = DiscoverStints(StorageConfig(str(Path(directory) / "missing"), 500))
 
       #
       with self.assertRaises(FileNotFoundError):

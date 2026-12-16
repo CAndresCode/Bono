@@ -4,7 +4,7 @@
 # Purpose: Manages database connections and parameterized SQL script execution.
 #=======================================================================================================================
 from pathlib import Path
-from dataclasses import astuple, is_dataclass
+from dataclasses import astuple, fields, is_dataclass
 from collections.abc import Callable, Sequence
 
 import pyodbc
@@ -14,6 +14,7 @@ from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.models.sqlConnectionString import SqlConnectionString
 from infrastructure.models.tableParameter import TableParameter
 from infrastructure.models.tableTypeCatalog import TableTypeCatalog
+from infrastructure.models.databaseParameterTypes import DatabaseParameter, DatabaseScalar, DriverParameter, DatabaseRows
 
 
 class DatabaseService:
@@ -80,17 +81,17 @@ class DatabaseService:
 
     #
     if self.connection is None:
-      raise RuntimeError("SQL Server is not connected")
+      raise RuntimeError("Database is not connected")
 
     return self.connection
 
   #
-  def Execute(self, procedure: StoredProcedure, parameters: Sequence[object] = (), validateResult: Callable[[tuple[tuple[object, ...], ...]], None] | None = None) -> tuple[tuple[object, ...], ...]:
+  def Execute(self, procedure: StoredProcedure, parameters: Sequence[DatabaseParameter] | object = (), validateResult: Callable[[DatabaseRows], None] | None = None) -> DatabaseRows:
     """Executes a parameterized SQL script in a transaction and returns its result rows.
 
     Args:
       procedure (StoredProcedure): Registered stored procedure to execute.
-      parameters (Sequence[object]): Bound ODBC parameter values.
+      parameters (Sequence[DatabaseParameter] | object): Scalar parameters or a typed parameter dataclass.
       validateResult (Callable | None): Optional result validation before commit.
 
     Returns:
@@ -111,8 +112,8 @@ class DatabaseService:
 
       #
       try:
-        cursor.execute(sql, *(self.SerializeParameter(parameter) for parameter in parameters))
-        rows: tuple[tuple[object, ...], ...] = ()
+        cursor.execute(sql, *(self.SerializeParameter(parameter) for parameter in self.GetParameters(parameters)))
+        rows: DatabaseRows = ()
         hasResult = False
 
         #
@@ -144,12 +145,12 @@ class DatabaseService:
       raise
 
   #
-  def ExecuteMany(self, procedure: StoredProcedure, parameters: Sequence[Sequence[object]]) -> None:
+  def ExecuteMany(self, procedure: StoredProcedure, parameters: Sequence[Sequence[DatabaseParameter]]) -> None:
     """Executes all parameter sets in a single transaction.
 
     Args:
       procedure (StoredProcedure): Registered stored procedure to execute.
-      parameters (Sequence[Sequence[object]]): Parameter sets to execute.
+      parameters (Sequence[Sequence[DatabaseParameter]]): Parameter sets to execute.
 
     Raises:
       TypeError: If the procedure is not a StoredProcedure member.
@@ -175,14 +176,38 @@ class DatabaseService:
       raise
 
   #
-  def SerializeParameter(self, parameter: object) -> object:
+  def GetParameters(self, parameters: object) -> Sequence[DatabaseParameter]:
+    """Extracts values from a typed parameter model or scalar sequence.
+
+    Args:
+      parameters (object): Procedure parameters at the driver boundary.
+
+    Returns:
+      Sequence[DatabaseParameter]: Values in their declared order.
+
+    Raises:
+      TypeError: If the supplied argument container is unsupported.
+    """
+
+    #
+    if is_dataclass(parameters) and not isinstance(parameters, type):
+      return tuple(getattr(parameters, field.name) for field in fields(parameters))
+
+    #
+    if isinstance(parameters, Sequence) and not isinstance(parameters, (str, bytes)):
+      return parameters
+
+    raise TypeError("Expected a typed parameter model or parameter sequence")
+
+  #
+  def SerializeParameter(self, parameter: DatabaseParameter) -> DriverParameter:
     """Converts typed parameters to the database driver representation.
 
     Args:
-      parameter (object): Scalar or typed table parameter.
+      parameter (DatabaseParameter): Scalar or typed table parameter.
 
     Returns:
-      object: Driver-compatible parameter.
+      DriverParameter: Driver-compatible parameter.
 
     Raises:
       TypeError: If the table definition or row model is not supported.
@@ -193,7 +218,7 @@ class DatabaseService:
       definition = parameter.definition
 
       #
-      if definition not in (TableTypeCatalog.rawSample, TableTypeCatalog.rawWheel, TableTypeCatalog.rawParticipant, TableTypeCatalog.rawValueException):
+      if not TableTypeCatalog.Contains(definition):
         raise TypeError("Unregistered table type definition")
 
       #

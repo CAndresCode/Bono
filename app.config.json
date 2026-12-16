@@ -1,8 +1,7 @@
 {
   "storage": {
     "rawDataPath": "C:/Data/RawData",
-    "batchSize": 500,
-    "sampleSize": 20700
+    "batchSize": 500
   },
   "logging": {
     "version": 1,
@@ -32,6 +31,13 @@
         "console",
         "daily"
       ]
+    },
+    "loggers": {
+      "Bono": {
+        "level": "INFO",
+        "handlers": [],
+        "propagate": true
+      }
     }
   },
   "database": {
@@ -41,6 +47,15 @@
     "driver": "ODBC Driver 18 for SQL Server",
     "encrypt": true,
     "trustServerCertificate": false,
-    "scriptsPath": "sql/execution"
+    "scriptsPath": "sql/execution",
+    "authentication": "windows"
+  },
+  "diagnostics": {
+    "loggerName": "Bono",
+    "stepStart": "%s start",
+    "stepFailure": "%s failed",
+    "stepEnd": "%s end | Elapsed: %.3f s",
+    "persisted": "Verified newly inserted samples: %d",
+    "executionFailure": "Bono execution failed"
   }
 }
