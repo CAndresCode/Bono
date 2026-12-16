@@ -18,194 +18,1298 @@ class Ams2SharedMemoryV14:
   participantCount:  Final[int] = 64
 
   sampleFields: Final[tuple[Ams2Field, ...]] = (
-    Ams2Field("version", BinaryFieldType.unsignedInteger, 0, 4, 0),
-    Ams2Field("buildVersionNumber", BinaryFieldType.unsignedInteger, 4, 4, 0),
-    Ams2Field("gameState", BinaryFieldType.unsignedInteger, 8, 4, 0),
-    Ams2Field("sessionState", BinaryFieldType.unsignedInteger, 12, 4, 0),
-    Ams2Field("raceState", BinaryFieldType.unsignedInteger, 16, 4, 0),
-    Ams2Field("viewedParticipantIndex", BinaryFieldType.signedInteger, 20, 4, 0),
-    Ams2Field("numParticipants", BinaryFieldType.signedInteger, 24, 4, 0),
-    Ams2Field("unfilteredThrottle", BinaryFieldType.floatingPoint, 6428, 4, 0),
-    Ams2Field("unfilteredBrake", BinaryFieldType.floatingPoint, 6432, 4, 0),
-    Ams2Field("unfilteredSteering", BinaryFieldType.floatingPoint, 6436, 4, 0),
-    Ams2Field("unfilteredClutch", BinaryFieldType.floatingPoint, 6440, 4, 0),
-    Ams2Field("carName", BinaryFieldType.character, 6444, 64, 0),
-    Ams2Field("carClassName", BinaryFieldType.character, 6508, 64, 0),
-    Ams2Field("lapsInEvent", BinaryFieldType.unsignedInteger, 6572, 4, 0),
-    Ams2Field("trackLocation", BinaryFieldType.character, 6576, 64, 0),
-    Ams2Field("trackVariation", BinaryFieldType.character, 6640, 64, 0),
-    Ams2Field("trackLength", BinaryFieldType.floatingPoint, 6704, 4, 0),
-    Ams2Field("numSectors", BinaryFieldType.signedInteger, 6708, 4, 0),
-    Ams2Field("lapInvalidated", BinaryFieldType.boolean, 6712, 1, 0),
-    Ams2Field("bestLapTime", BinaryFieldType.floatingPoint, 6716, 4, 0),
-    Ams2Field("lastLapTime", BinaryFieldType.floatingPoint, 6720, 4, 0),
-    Ams2Field("currentTime", BinaryFieldType.floatingPoint, 6724, 4, 0),
-    Ams2Field("splitTimeAhead", BinaryFieldType.floatingPoint, 6728, 4, 0),
-    Ams2Field("splitTimeBehind", BinaryFieldType.floatingPoint, 6732, 4, 0),
-    Ams2Field("splitTime", BinaryFieldType.floatingPoint, 6736, 4, 0),
-    Ams2Field("eventTimeRemaining", BinaryFieldType.floatingPoint, 6740, 4, 0),
-    Ams2Field("personalFastestLapTime", BinaryFieldType.floatingPoint, 6744, 4, 0),
-    Ams2Field("worldFastestLapTime", BinaryFieldType.floatingPoint, 6748, 4, 0),
-    Ams2Field("currentSector1Time", BinaryFieldType.floatingPoint, 6752, 4, 0),
-    Ams2Field("currentSector2Time", BinaryFieldType.floatingPoint, 6756, 4, 0),
-    Ams2Field("currentSector3Time", BinaryFieldType.floatingPoint, 6760, 4, 0),
-    Ams2Field("fastestSector1Time", BinaryFieldType.floatingPoint, 6764, 4, 0),
-    Ams2Field("fastestSector2Time", BinaryFieldType.floatingPoint, 6768, 4, 0),
-    Ams2Field("fastestSector3Time", BinaryFieldType.floatingPoint, 6772, 4, 0),
-    Ams2Field("personalFastestSector1Time", BinaryFieldType.floatingPoint, 6776, 4, 0),
-    Ams2Field("personalFastestSector2Time", BinaryFieldType.floatingPoint, 6780, 4, 0),
-    Ams2Field("personalFastestSector3Time", BinaryFieldType.floatingPoint, 6784, 4, 0),
-    Ams2Field("worldFastestSector1Time", BinaryFieldType.floatingPoint, 6788, 4, 0),
-    Ams2Field("worldFastestSector2Time", BinaryFieldType.floatingPoint, 6792, 4, 0),
-    Ams2Field("worldFastestSector3Time", BinaryFieldType.floatingPoint, 6796, 4, 0),
-    Ams2Field("highestFlagColour", BinaryFieldType.unsignedInteger, 6800, 4, 0),
-    Ams2Field("highestFlagReason", BinaryFieldType.unsignedInteger, 6804, 4, 0),
-    Ams2Field("pitMode", BinaryFieldType.unsignedInteger, 6808, 4, 0),
-    Ams2Field("pitSchedule", BinaryFieldType.unsignedInteger, 6812, 4, 0),
-    Ams2Field("carFlags", BinaryFieldType.unsignedInteger, 6816, 4, 0),
-    Ams2Field("oilTempCelsius", BinaryFieldType.floatingPoint, 6820, 4, 0),
-    Ams2Field("oilPressureKPa", BinaryFieldType.floatingPoint, 6824, 4, 0),
-    Ams2Field("waterTempCelsius", BinaryFieldType.floatingPoint, 6828, 4, 0),
-    Ams2Field("waterPressureKPa", BinaryFieldType.floatingPoint, 6832, 4, 0),
-    Ams2Field("fuelPressureKPa", BinaryFieldType.floatingPoint, 6836, 4, 0),
-    Ams2Field("fuelLevel", BinaryFieldType.floatingPoint, 6840, 4, 0),
-    Ams2Field("fuelCapacity", BinaryFieldType.floatingPoint, 6844, 4, 0),
-    Ams2Field("speed", BinaryFieldType.floatingPoint, 6848, 4, 0),
-    Ams2Field("rpm", BinaryFieldType.floatingPoint, 6852, 4, 0),
-    Ams2Field("maxRPM", BinaryFieldType.floatingPoint, 6856, 4, 0),
-    Ams2Field("brake", BinaryFieldType.floatingPoint, 6860, 4, 0),
-    Ams2Field("throttle", BinaryFieldType.floatingPoint, 6864, 4, 0),
-    Ams2Field("clutch", BinaryFieldType.floatingPoint, 6868, 4, 0),
-    Ams2Field("steering", BinaryFieldType.floatingPoint, 6872, 4, 0),
-    Ams2Field("gear", BinaryFieldType.signedInteger, 6876, 4, 0),
-    Ams2Field("numGears", BinaryFieldType.signedInteger, 6880, 4, 0),
-    Ams2Field("odometerKM", BinaryFieldType.floatingPoint, 6884, 4, 0),
-    Ams2Field("antiLockActive", BinaryFieldType.boolean, 6888, 1, 0),
-    Ams2Field("lastOpponentCollisionIndex", BinaryFieldType.signedInteger, 6892, 4, 0),
-    Ams2Field("lastOpponentCollisionMagnitude", BinaryFieldType.floatingPoint, 6896, 4, 0),
-    Ams2Field("boostActive", BinaryFieldType.boolean, 6900, 1, 0),
-    Ams2Field("boostAmount", BinaryFieldType.floatingPoint, 6904, 4, 0),
-    Ams2Field("orientationX", BinaryFieldType.floatingPoint, 6908, 4, 0),
-    Ams2Field("orientationY", BinaryFieldType.floatingPoint, 6912, 4, 0),
-    Ams2Field("orientationZ", BinaryFieldType.floatingPoint, 6916, 4, 0),
-    Ams2Field("localVelocityX", BinaryFieldType.floatingPoint, 6920, 4, 0),
-    Ams2Field("localVelocityY", BinaryFieldType.floatingPoint, 6924, 4, 0),
-    Ams2Field("localVelocityZ", BinaryFieldType.floatingPoint, 6928, 4, 0),
-    Ams2Field("worldVelocityX", BinaryFieldType.floatingPoint, 6932, 4, 0),
-    Ams2Field("worldVelocityY", BinaryFieldType.floatingPoint, 6936, 4, 0),
-    Ams2Field("worldVelocityZ", BinaryFieldType.floatingPoint, 6940, 4, 0),
-    Ams2Field("angularVelocityX", BinaryFieldType.floatingPoint, 6944, 4, 0),
-    Ams2Field("angularVelocityY", BinaryFieldType.floatingPoint, 6948, 4, 0),
-    Ams2Field("angularVelocityZ", BinaryFieldType.floatingPoint, 6952, 4, 0),
-    Ams2Field("localAccelerationX", BinaryFieldType.floatingPoint, 6956, 4, 0),
-    Ams2Field("localAccelerationY", BinaryFieldType.floatingPoint, 6960, 4, 0),
-    Ams2Field("localAccelerationZ", BinaryFieldType.floatingPoint, 6964, 4, 0),
-    Ams2Field("worldAccelerationX", BinaryFieldType.floatingPoint, 6968, 4, 0),
-    Ams2Field("worldAccelerationY", BinaryFieldType.floatingPoint, 6972, 4, 0),
-    Ams2Field("worldAccelerationZ", BinaryFieldType.floatingPoint, 6976, 4, 0),
-    Ams2Field("extentsCentreX", BinaryFieldType.floatingPoint, 6980, 4, 0),
-    Ams2Field("extentsCentreY", BinaryFieldType.floatingPoint, 6984, 4, 0),
-    Ams2Field("extentsCentreZ", BinaryFieldType.floatingPoint, 6988, 4, 0),
-    Ams2Field("crashState", BinaryFieldType.unsignedInteger, 7280, 4, 0),
-    Ams2Field("aeroDamage", BinaryFieldType.floatingPoint, 7284, 4, 0),
-    Ams2Field("engineDamage", BinaryFieldType.floatingPoint, 7288, 4, 0),
-    Ams2Field("ambientTemperature", BinaryFieldType.floatingPoint, 7292, 4, 0),
-    Ams2Field("trackTemperature", BinaryFieldType.floatingPoint, 7296, 4, 0),
-    Ams2Field("rainDensity", BinaryFieldType.floatingPoint, 7300, 4, 0),
-    Ams2Field("windSpeed", BinaryFieldType.floatingPoint, 7304, 4, 0),
-    Ams2Field("windDirectionX", BinaryFieldType.floatingPoint, 7308, 4, 0),
-    Ams2Field("windDirectionY", BinaryFieldType.floatingPoint, 7312, 4, 0),
-    Ams2Field("cloudBrightness", BinaryFieldType.floatingPoint, 7316, 4, 0),
-    Ams2Field("sequenceNumber", BinaryFieldType.unsignedInteger, 7320, 4, 0),
-    Ams2Field("engineSpeed", BinaryFieldType.floatingPoint, 7388, 4, 0),
-    Ams2Field("engineTorque", BinaryFieldType.floatingPoint, 7392, 4, 0),
-    Ams2Field("wings0", BinaryFieldType.floatingPoint, 7396, 4, 0),
-    Ams2Field("wings1", BinaryFieldType.floatingPoint, 7400, 4, 0),
-    Ams2Field("handBrake", BinaryFieldType.floatingPoint, 7404, 4, 0),
-    Ams2Field("enforcedPitStopLap", BinaryFieldType.signedInteger, 19248, 4, 0),
-    Ams2Field("translatedTrackLocation", BinaryFieldType.character, 19252, 64, 0),
-    Ams2Field("translatedTrackVariation", BinaryFieldType.character, 19316, 64, 0),
-    Ams2Field("brakeBias", BinaryFieldType.floatingPoint, 19380, 4, 0),
-    Ams2Field("turboBoostPressure", BinaryFieldType.floatingPoint, 19384, 4, 0),
-    Ams2Field("snowDensity", BinaryFieldType.floatingPoint, 20572, 4, 0),
-    Ams2Field("sessionDuration", BinaryFieldType.floatingPoint, 20576, 4, 0),
-    Ams2Field("sessionAdditionalLaps", BinaryFieldType.signedInteger, 20580, 4, 0),
-    Ams2Field("drsState", BinaryFieldType.unsignedInteger, 20632, 4, 0),
-    Ams2Field("joyPad0", BinaryFieldType.unsignedInteger, 20652, 4, 0),
-    Ams2Field("dPad", BinaryFieldType.unsignedInteger, 20656, 4, 0),
-    Ams2Field("antiLockSetting", BinaryFieldType.signedInteger, 20660, 4, 0),
-    Ams2Field("tractionControlSetting", BinaryFieldType.signedInteger, 20664, 4, 0),
-    Ams2Field("ersDeploymentMode", BinaryFieldType.signedInteger, 20668, 4, 0),
-    Ams2Field("ersAutoModeEnabled", BinaryFieldType.boolean, 20672, 1, 0),
-    Ams2Field("clutchTemp", BinaryFieldType.floatingPoint, 20676, 4, 0),
-    Ams2Field("clutchWear", BinaryFieldType.floatingPoint, 20680, 4, 0),
-    Ams2Field("clutchOverheated", BinaryFieldType.boolean, 20684, 1, 0),
-    Ams2Field("clutchSlipping", BinaryFieldType.boolean, 20685, 1, 0),
-    Ams2Field("yellowFlagState", BinaryFieldType.signedInteger, 20688, 4, 0),
-    Ams2Field("sessionIsPrivate", BinaryFieldType.boolean, 20692, 1, 0),
-    Ams2Field("launchStage", BinaryFieldType.signedInteger, 20696, 4, 0),
+    Ams2Field(
+      "version",
+      BinaryFieldType.unsignedInteger,
+      0,
+      4,
+      0
+    ),
+    Ams2Field(
+      "buildVersionNumber",
+      BinaryFieldType.unsignedInteger,
+      4,
+      4,
+      0
+    ),
+    Ams2Field(
+      "gameState",
+      BinaryFieldType.unsignedInteger,
+      8,
+      4,
+      0
+    ),
+    Ams2Field(
+      "sessionState",
+      BinaryFieldType.unsignedInteger,
+      12,
+      4,
+      0
+    ),
+    Ams2Field(
+      "raceState",
+      BinaryFieldType.unsignedInteger,
+      16,
+      4,
+      0
+    ),
+    Ams2Field(
+      "viewedParticipantIndex",
+      BinaryFieldType.signedInteger,
+      20,
+      4,
+      0
+    ),
+    Ams2Field(
+      "numParticipants",
+      BinaryFieldType.signedInteger,
+      24,
+      4,
+      0
+    ),
+    Ams2Field(
+      "unfilteredThrottle",
+      BinaryFieldType.floatingPoint,
+      6428,
+      4,
+      0
+    ),
+    Ams2Field(
+      "unfilteredBrake",
+      BinaryFieldType.floatingPoint,
+      6432,
+      4,
+      0
+    ),
+    Ams2Field(
+      "unfilteredSteering",
+      BinaryFieldType.floatingPoint,
+      6436,
+      4,
+      0
+    ),
+    Ams2Field(
+      "unfilteredClutch",
+      BinaryFieldType.floatingPoint,
+      6440,
+      4,
+      0
+    ),
+    Ams2Field(
+      "carName",
+      BinaryFieldType.character,
+      6444,
+      64,
+      0
+    ),
+    Ams2Field(
+      "carClassName",
+      BinaryFieldType.character,
+      6508,
+      64,
+      0
+    ),
+    Ams2Field(
+      "lapsInEvent",
+      BinaryFieldType.unsignedInteger,
+      6572,
+      4,
+      0
+    ),
+    Ams2Field(
+      "trackLocation",
+      BinaryFieldType.character,
+      6576,
+      64,
+      0
+    ),
+    Ams2Field(
+      "trackVariation",
+      BinaryFieldType.character,
+      6640,
+      64,
+      0
+    ),
+    Ams2Field(
+      "trackLength",
+      BinaryFieldType.floatingPoint,
+      6704,
+      4,
+      0
+    ),
+    Ams2Field(
+      "numSectors",
+      BinaryFieldType.signedInteger,
+      6708,
+      4,
+      0
+    ),
+    Ams2Field(
+      "lapInvalidated",
+      BinaryFieldType.boolean,
+      6712,
+      1,
+      0
+    ),
+    Ams2Field(
+      "bestLapTime",
+      BinaryFieldType.floatingPoint,
+      6716,
+      4,
+      0
+    ),
+    Ams2Field(
+      "lastLapTime",
+      BinaryFieldType.floatingPoint,
+      6720,
+      4,
+      0
+    ),
+    Ams2Field(
+      "currentTime",
+      BinaryFieldType.floatingPoint,
+      6724,
+      4,
+      0
+    ),
+    Ams2Field(
+      "splitTimeAhead",
+      BinaryFieldType.floatingPoint,
+      6728,
+      4,
+      0
+    ),
+    Ams2Field(
+      "splitTimeBehind",
+      BinaryFieldType.floatingPoint,
+      6732,
+      4,
+      0
+    ),
+    Ams2Field(
+      "splitTime",
+      BinaryFieldType.floatingPoint,
+      6736,
+      4,
+      0
+    ),
+    Ams2Field(
+      "eventTimeRemaining",
+      BinaryFieldType.floatingPoint,
+      6740,
+      4,
+      0
+    ),
+    Ams2Field(
+      "personalFastestLapTime",
+      BinaryFieldType.floatingPoint,
+      6744,
+      4,
+      0
+    ),
+    Ams2Field(
+      "worldFastestLapTime",
+      BinaryFieldType.floatingPoint,
+      6748,
+      4,
+      0
+    ),
+    Ams2Field(
+      "currentSector1Time",
+      BinaryFieldType.floatingPoint,
+      6752,
+      4,
+      0
+    ),
+    Ams2Field(
+      "currentSector2Time",
+      BinaryFieldType.floatingPoint,
+      6756,
+      4,
+      0
+    ),
+    Ams2Field(
+      "currentSector3Time",
+      BinaryFieldType.floatingPoint,
+      6760,
+      4,
+      0
+    ),
+    Ams2Field(
+      "fastestSector1Time",
+      BinaryFieldType.floatingPoint,
+      6764,
+      4,
+      0
+    ),
+    Ams2Field(
+      "fastestSector2Time",
+      BinaryFieldType.floatingPoint,
+      6768,
+      4,
+      0
+    ),
+    Ams2Field(
+      "fastestSector3Time",
+      BinaryFieldType.floatingPoint,
+      6772,
+      4,
+      0
+    ),
+    Ams2Field(
+      "personalFastestSector1Time",
+      BinaryFieldType.floatingPoint,
+      6776,
+      4,
+      0
+    ),
+    Ams2Field(
+      "personalFastestSector2Time",
+      BinaryFieldType.floatingPoint,
+      6780,
+      4,
+      0
+    ),
+    Ams2Field(
+      "personalFastestSector3Time",
+      BinaryFieldType.floatingPoint,
+      6784,
+      4,
+      0
+    ),
+    Ams2Field(
+      "worldFastestSector1Time",
+      BinaryFieldType.floatingPoint,
+      6788,
+      4,
+      0
+    ),
+    Ams2Field(
+      "worldFastestSector2Time",
+      BinaryFieldType.floatingPoint,
+      6792,
+      4,
+      0
+    ),
+    Ams2Field(
+      "worldFastestSector3Time",
+      BinaryFieldType.floatingPoint,
+      6796,
+      4,
+      0
+    ),
+    Ams2Field(
+      "highestFlagColour",
+      BinaryFieldType.unsignedInteger,
+      6800,
+      4,
+      0
+    ),
+    Ams2Field(
+      "highestFlagReason",
+      BinaryFieldType.unsignedInteger,
+      6804,
+      4,
+      0
+    ),
+    Ams2Field(
+      "pitMode",
+      BinaryFieldType.unsignedInteger,
+      6808,
+      4,
+      0
+    ),
+    Ams2Field(
+      "pitSchedule",
+      BinaryFieldType.unsignedInteger,
+      6812,
+      4,
+      0
+    ),
+    Ams2Field(
+      "carFlags",
+      BinaryFieldType.unsignedInteger,
+      6816,
+      4,
+      0
+    ),
+    Ams2Field(
+      "oilTempCelsius",
+      BinaryFieldType.floatingPoint,
+      6820,
+      4,
+      0
+    ),
+    Ams2Field(
+      "oilPressureKPa",
+      BinaryFieldType.floatingPoint,
+      6824,
+      4,
+      0
+    ),
+    Ams2Field(
+      "waterTempCelsius",
+      BinaryFieldType.floatingPoint,
+      6828,
+      4,
+      0
+    ),
+    Ams2Field(
+      "waterPressureKPa",
+      BinaryFieldType.floatingPoint,
+      6832,
+      4,
+      0
+    ),
+    Ams2Field(
+      "fuelPressureKPa",
+      BinaryFieldType.floatingPoint,
+      6836,
+      4,
+      0
+    ),
+    Ams2Field(
+      "fuelLevel",
+      BinaryFieldType.floatingPoint,
+      6840,
+      4,
+      0
+    ),
+    Ams2Field(
+      "fuelCapacity",
+      BinaryFieldType.floatingPoint,
+      6844,
+      4,
+      0
+    ),
+    Ams2Field(
+      "speed",
+      BinaryFieldType.floatingPoint,
+      6848,
+      4,
+      0
+    ),
+    Ams2Field(
+      "rpm",
+      BinaryFieldType.floatingPoint,
+      6852,
+      4,
+      0
+    ),
+    Ams2Field(
+      "maxRPM",
+      BinaryFieldType.floatingPoint,
+      6856,
+      4,
+      0
+    ),
+    Ams2Field(
+      "brake",
+      BinaryFieldType.floatingPoint,
+      6860,
+      4,
+      0
+    ),
+    Ams2Field(
+      "throttle",
+      BinaryFieldType.floatingPoint,
+      6864,
+      4,
+      0
+    ),
+    Ams2Field(
+      "clutch",
+      BinaryFieldType.floatingPoint,
+      6868,
+      4,
+      0
+    ),
+    Ams2Field(
+      "steering",
+      BinaryFieldType.floatingPoint,
+      6872,
+      4,
+      0
+    ),
+    Ams2Field(
+      "gear",
+      BinaryFieldType.signedInteger,
+      6876,
+      4,
+      0
+    ),
+    Ams2Field(
+      "numGears",
+      BinaryFieldType.signedInteger,
+      6880,
+      4,
+      0
+    ),
+    Ams2Field(
+      "odometerKM",
+      BinaryFieldType.floatingPoint,
+      6884,
+      4,
+      0
+    ),
+    Ams2Field(
+      "antiLockActive",
+      BinaryFieldType.boolean,
+      6888,
+      1,
+      0
+    ),
+    Ams2Field(
+      "lastOpponentCollisionIndex",
+      BinaryFieldType.signedInteger,
+      6892,
+      4,
+      0
+    ),
+    Ams2Field(
+      "lastOpponentCollisionMagnitude",
+      BinaryFieldType.floatingPoint,
+      6896,
+      4,
+      0
+    ),
+    Ams2Field(
+      "boostActive",
+      BinaryFieldType.boolean,
+      6900,
+      1,
+      0
+    ),
+    Ams2Field(
+      "boostAmount",
+      BinaryFieldType.floatingPoint,
+      6904,
+      4,
+      0
+    ),
+    Ams2Field(
+      "orientationX",
+      BinaryFieldType.floatingPoint,
+      6908,
+      4,
+      0
+    ),
+    Ams2Field(
+      "orientationY",
+      BinaryFieldType.floatingPoint,
+      6912,
+      4,
+      0
+    ),
+    Ams2Field(
+      "orientationZ",
+      BinaryFieldType.floatingPoint,
+      6916,
+      4,
+      0
+    ),
+    Ams2Field(
+      "localVelocityX",
+      BinaryFieldType.floatingPoint,
+      6920,
+      4,
+      0
+    ),
+    Ams2Field(
+      "localVelocityY",
+      BinaryFieldType.floatingPoint,
+      6924,
+      4,
+      0
+    ),
+    Ams2Field(
+      "localVelocityZ",
+      BinaryFieldType.floatingPoint,
+      6928,
+      4,
+      0
+    ),
+    Ams2Field(
+      "worldVelocityX",
+      BinaryFieldType.floatingPoint,
+      6932,
+      4,
+      0
+    ),
+    Ams2Field(
+      "worldVelocityY",
+      BinaryFieldType.floatingPoint,
+      6936,
+      4,
+      0
+    ),
+    Ams2Field(
+      "worldVelocityZ",
+      BinaryFieldType.floatingPoint,
+      6940,
+      4,
+      0
+    ),
+    Ams2Field(
+      "angularVelocityX",
+      BinaryFieldType.floatingPoint,
+      6944,
+      4,
+      0
+    ),
+    Ams2Field(
+      "angularVelocityY",
+      BinaryFieldType.floatingPoint,
+      6948,
+      4,
+      0
+    ),
+    Ams2Field(
+      "angularVelocityZ",
+      BinaryFieldType.floatingPoint,
+      6952,
+      4,
+      0
+    ),
+    Ams2Field(
+      "localAccelerationX",
+      BinaryFieldType.floatingPoint,
+      6956,
+      4,
+      0
+    ),
+    Ams2Field(
+      "localAccelerationY",
+      BinaryFieldType.floatingPoint,
+      6960,
+      4,
+      0
+    ),
+    Ams2Field(
+      "localAccelerationZ",
+      BinaryFieldType.floatingPoint,
+      6964,
+      4,
+      0
+    ),
+    Ams2Field(
+      "worldAccelerationX",
+      BinaryFieldType.floatingPoint,
+      6968,
+      4,
+      0
+    ),
+    Ams2Field(
+      "worldAccelerationY",
+      BinaryFieldType.floatingPoint,
+      6972,
+      4,
+      0
+    ),
+    Ams2Field(
+      "worldAccelerationZ",
+      BinaryFieldType.floatingPoint,
+      6976,
+      4,
+      0
+    ),
+    Ams2Field(
+      "extentsCentreX",
+      BinaryFieldType.floatingPoint,
+      6980,
+      4,
+      0
+    ),
+    Ams2Field(
+      "extentsCentreY",
+      BinaryFieldType.floatingPoint,
+      6984,
+      4,
+      0
+    ),
+    Ams2Field(
+      "extentsCentreZ",
+      BinaryFieldType.floatingPoint,
+      6988,
+      4,
+      0
+    ),
+    Ams2Field(
+      "crashState",
+      BinaryFieldType.unsignedInteger,
+      7280,
+      4,
+      0
+    ),
+    Ams2Field(
+      "aeroDamage",
+      BinaryFieldType.floatingPoint,
+      7284,
+      4,
+      0
+    ),
+    Ams2Field(
+      "engineDamage",
+      BinaryFieldType.floatingPoint,
+      7288,
+      4,
+      0
+    ),
+    Ams2Field(
+      "ambientTemperature",
+      BinaryFieldType.floatingPoint,
+      7292,
+      4,
+      0
+    ),
+    Ams2Field(
+      "trackTemperature",
+      BinaryFieldType.floatingPoint,
+      7296,
+      4,
+      0
+    ),
+    Ams2Field(
+      "rainDensity",
+      BinaryFieldType.floatingPoint,
+      7300,
+      4,
+      0
+    ),
+    Ams2Field(
+      "windSpeed",
+      BinaryFieldType.floatingPoint,
+      7304,
+      4,
+      0
+    ),
+    Ams2Field(
+      "windDirectionX",
+      BinaryFieldType.floatingPoint,
+      7308,
+      4,
+      0
+    ),
+    Ams2Field(
+      "windDirectionY",
+      BinaryFieldType.floatingPoint,
+      7312,
+      4,
+      0
+    ),
+    Ams2Field(
+      "cloudBrightness",
+      BinaryFieldType.floatingPoint,
+      7316,
+      4,
+      0
+    ),
+    Ams2Field(
+      "sequenceNumber",
+      BinaryFieldType.unsignedInteger,
+      7320,
+      4,
+      0
+    ),
+    Ams2Field(
+      "engineSpeed",
+      BinaryFieldType.floatingPoint,
+      7388,
+      4,
+      0
+    ),
+    Ams2Field(
+      "engineTorque",
+      BinaryFieldType.floatingPoint,
+      7392,
+      4,
+      0
+    ),
+    Ams2Field(
+      "wings0",
+      BinaryFieldType.floatingPoint,
+      7396,
+      4,
+      0
+    ),
+    Ams2Field(
+      "wings1",
+      BinaryFieldType.floatingPoint,
+      7400,
+      4,
+      0
+    ),
+    Ams2Field(
+      "handBrake",
+      BinaryFieldType.floatingPoint,
+      7404,
+      4,
+      0
+    ),
+    Ams2Field(
+      "enforcedPitStopLap",
+      BinaryFieldType.signedInteger,
+      19248,
+      4,
+      0
+    ),
+    Ams2Field(
+      "translatedTrackLocation",
+      BinaryFieldType.character,
+      19252,
+      64,
+      0
+    ),
+    Ams2Field(
+      "translatedTrackVariation",
+      BinaryFieldType.character,
+      19316,
+      64,
+      0
+    ),
+    Ams2Field(
+      "brakeBias",
+      BinaryFieldType.floatingPoint,
+      19380,
+      4,
+      0
+    ),
+    Ams2Field(
+      "turboBoostPressure",
+      BinaryFieldType.floatingPoint,
+      19384,
+      4,
+      0
+    ),
+    Ams2Field(
+      "snowDensity",
+      BinaryFieldType.floatingPoint,
+      20572,
+      4,
+      0
+    ),
+    Ams2Field(
+      "sessionDuration",
+      BinaryFieldType.floatingPoint,
+      20576,
+      4,
+      0
+    ),
+    Ams2Field(
+      "sessionAdditionalLaps",
+      BinaryFieldType.signedInteger,
+      20580,
+      4,
+      0
+    ),
+    Ams2Field(
+      "drsState",
+      BinaryFieldType.unsignedInteger,
+      20632,
+      4,
+      0
+    ),
+    Ams2Field(
+      "joyPad0",
+      BinaryFieldType.unsignedInteger,
+      20652,
+      4,
+      0
+    ),
+    Ams2Field(
+      "dPad",
+      BinaryFieldType.unsignedInteger,
+      20656,
+      4,
+      0
+    ),
+    Ams2Field(
+      "antiLockSetting",
+      BinaryFieldType.signedInteger,
+      20660,
+      4,
+      0
+    ),
+    Ams2Field(
+      "tractionControlSetting",
+      BinaryFieldType.signedInteger,
+      20664,
+      4,
+      0
+    ),
+    Ams2Field(
+      "ersDeploymentMode",
+      BinaryFieldType.signedInteger,
+      20668,
+      4,
+      0
+    ),
+    Ams2Field(
+      "ersAutoModeEnabled",
+      BinaryFieldType.boolean,
+      20672,
+      1,
+      0
+    ),
+    Ams2Field(
+      "clutchTemp",
+      BinaryFieldType.floatingPoint,
+      20676,
+      4,
+      0
+    ),
+    Ams2Field(
+      "clutchWear",
+      BinaryFieldType.floatingPoint,
+      20680,
+      4,
+      0
+    ),
+    Ams2Field(
+      "clutchOverheated",
+      BinaryFieldType.boolean,
+      20684,
+      1,
+      0
+    ),
+    Ams2Field(
+      "clutchSlipping",
+      BinaryFieldType.boolean,
+      20685,
+      1,
+      0
+    ),
+    Ams2Field(
+      "yellowFlagState",
+      BinaryFieldType.signedInteger,
+      20688,
+      4,
+      0
+    ),
+    Ams2Field(
+      "sessionIsPrivate",
+      BinaryFieldType.boolean,
+      20692,
+      1,
+      0
+    ),
+    Ams2Field(
+      "launchStage",
+      BinaryFieldType.signedInteger,
+      20696,
+      4,
+      0
+    ),
   )
 
   wheelFields: Final[tuple[Ams2Field, ...]] = (
-    Ams2Field("tyreFlags", BinaryFieldType.unsignedInteger, 6992, 4, 4),
-    Ams2Field("terrain", BinaryFieldType.unsignedInteger, 7008, 4, 4),
-    Ams2Field("tyreY", BinaryFieldType.floatingPoint, 7024, 4, 4),
-    Ams2Field("tyreRPS", BinaryFieldType.floatingPoint, 7040, 4, 4),
-    Ams2Field("tyreSlipSpeed", BinaryFieldType.floatingPoint, 7056, 4, 4),
-    Ams2Field("tyreTemp", BinaryFieldType.floatingPoint, 7072, 4, 4),
-    Ams2Field("tyreGrip", BinaryFieldType.floatingPoint, 7088, 4, 4),
-    Ams2Field("tyreHeightAboveGround", BinaryFieldType.floatingPoint, 7104, 4, 4),
-    Ams2Field("tyreLateralStiffness", BinaryFieldType.floatingPoint, 7120, 4, 4),
-    Ams2Field("tyreWear", BinaryFieldType.floatingPoint, 7136, 4, 4),
-    Ams2Field("brakeDamage", BinaryFieldType.floatingPoint, 7152, 4, 4),
-    Ams2Field("suspensionDamage", BinaryFieldType.floatingPoint, 7168, 4, 4),
-    Ams2Field("brakeTempCelsius", BinaryFieldType.floatingPoint, 7184, 4, 4),
-    Ams2Field("tyreTreadTemp", BinaryFieldType.floatingPoint, 7200, 4, 4),
-    Ams2Field("tyreLayerTemp", BinaryFieldType.floatingPoint, 7216, 4, 4),
-    Ams2Field("tyreCarcassTemp", BinaryFieldType.floatingPoint, 7232, 4, 4),
-    Ams2Field("tyreRimTemp", BinaryFieldType.floatingPoint, 7248, 4, 4),
-    Ams2Field("tyreInternalAirTemp", BinaryFieldType.floatingPoint, 7264, 4, 4),
-    Ams2Field("wheelLocalPositionY", BinaryFieldType.floatingPoint, 7324, 4, 4),
-    Ams2Field("suspensionTravel", BinaryFieldType.floatingPoint, 7340, 4, 4),
-    Ams2Field("suspensionVelocity", BinaryFieldType.floatingPoint, 7356, 4, 4),
-    Ams2Field("airPressure", BinaryFieldType.floatingPoint, 7372, 4, 4),
-    Ams2Field("tyreCompound", BinaryFieldType.character, 19388, 40, 40),
-    Ams2Field("tyreTempLeft", BinaryFieldType.floatingPoint, 20584, 4, 4),
-    Ams2Field("tyreTempCenter", BinaryFieldType.floatingPoint, 20600, 4, 4),
-    Ams2Field("tyreTempRight", BinaryFieldType.floatingPoint, 20616, 4, 4),
-    Ams2Field("rideHeight", BinaryFieldType.floatingPoint, 20636, 4, 4),
+    Ams2Field(
+      "tyreFlags",
+      BinaryFieldType.unsignedInteger,
+      6992,
+      4,
+      4
+    ),
+    Ams2Field(
+      "terrain",
+      BinaryFieldType.unsignedInteger,
+      7008,
+      4,
+      4
+    ),
+    Ams2Field(
+      "tyreY",
+      BinaryFieldType.floatingPoint,
+      7024,
+      4,
+      4
+    ),
+    Ams2Field(
+      "tyreRPS",
+      BinaryFieldType.floatingPoint,
+      7040,
+      4,
+      4
+    ),
+    Ams2Field(
+      "tyreSlipSpeed",
+      BinaryFieldType.floatingPoint,
+      7056,
+      4,
+      4
+    ),
+    Ams2Field(
+      "tyreTemp",
+      BinaryFieldType.floatingPoint,
+      7072,
+      4,
+      4
+    ),
+    Ams2Field(
+      "tyreGrip",
+      BinaryFieldType.floatingPoint,
+      7088,
+      4,
+      4
+    ),
+    Ams2Field(
+      "tyreHeightAboveGround",
+      BinaryFieldType.floatingPoint,
+      7104,
+      4,
+      4
+    ),
+    Ams2Field(
+      "tyreLateralStiffness",
+      BinaryFieldType.floatingPoint,
+      7120,
+      4,
+      4
+    ),
+    Ams2Field(
+      "tyreWear",
+      BinaryFieldType.floatingPoint,
+      7136,
+      4,
+      4
+    ),
+    Ams2Field(
+      "brakeDamage",
+      BinaryFieldType.floatingPoint,
+      7152,
+      4,
+      4
+    ),
+    Ams2Field(
+      "suspensionDamage",
+      BinaryFieldType.floatingPoint,
+      7168,
+      4,
+      4
+    ),
+    Ams2Field(
+      "brakeTempCelsius",
+      BinaryFieldType.floatingPoint,
+      7184,
+      4,
+      4
+    ),
+    Ams2Field(
+      "tyreTreadTemp",
+      BinaryFieldType.floatingPoint,
+      7200,
+      4,
+      4
+    ),
+    Ams2Field(
+      "tyreLayerTemp",
+      BinaryFieldType.floatingPoint,
+      7216,
+      4,
+      4
+    ),
+    Ams2Field(
+      "tyreCarcassTemp",
+      BinaryFieldType.floatingPoint,
+      7232,
+      4,
+      4
+    ),
+    Ams2Field(
+      "tyreRimTemp",
+      BinaryFieldType.floatingPoint,
+      7248,
+      4,
+      4
+    ),
+    Ams2Field(
+      "tyreInternalAirTemp",
+      BinaryFieldType.floatingPoint,
+      7264,
+      4,
+      4
+    ),
+    Ams2Field(
+      "wheelLocalPositionY",
+      BinaryFieldType.floatingPoint,
+      7324,
+      4,
+      4
+    ),
+    Ams2Field(
+      "suspensionTravel",
+      BinaryFieldType.floatingPoint,
+      7340,
+      4,
+      4
+    ),
+    Ams2Field(
+      "suspensionVelocity",
+      BinaryFieldType.floatingPoint,
+      7356,
+      4,
+      4
+    ),
+    Ams2Field(
+      "airPressure",
+      BinaryFieldType.floatingPoint,
+      7372,
+      4,
+      4
+    ),
+    Ams2Field(
+      "tyreCompound",
+      BinaryFieldType.character,
+      19388,
+      40,
+      40
+    ),
+    Ams2Field(
+      "tyreTempLeft",
+      BinaryFieldType.floatingPoint,
+      20584,
+      4,
+      4
+    ),
+    Ams2Field(
+      "tyreTempCenter",
+      BinaryFieldType.floatingPoint,
+      20600,
+      4,
+      4
+    ),
+    Ams2Field(
+      "tyreTempRight",
+      BinaryFieldType.floatingPoint,
+      20616,
+      4,
+      4
+    ),
+    Ams2Field(
+      "rideHeight",
+      BinaryFieldType.floatingPoint,
+      20636,
+      4,
+      4
+    ),
   )
 
   participantFields: Final[tuple[Ams2Field, ...]] = (
-    Ams2Field("isActive", BinaryFieldType.boolean, 28, 1, 100),
-    Ams2Field("name", BinaryFieldType.character, 29, 64, 100),
-    Ams2Field("worldPositionX", BinaryFieldType.floatingPoint, 96, 4, 100),
-    Ams2Field("worldPositionY", BinaryFieldType.floatingPoint, 100, 4, 100),
-    Ams2Field("worldPositionZ", BinaryFieldType.floatingPoint, 104, 4, 100),
-    Ams2Field("currentLapDistance", BinaryFieldType.floatingPoint, 108, 4, 100),
-    Ams2Field("racePosition", BinaryFieldType.unsignedInteger, 112, 4, 100),
-    Ams2Field("lapsCompleted", BinaryFieldType.unsignedInteger, 116, 4, 100),
-    Ams2Field("currentLap", BinaryFieldType.unsignedInteger, 120, 4, 100),
-    Ams2Field("currentSector", BinaryFieldType.signedInteger, 124, 4, 100),
-    Ams2Field("currentSector1Times", BinaryFieldType.floatingPoint, 7408, 4, 4),
-    Ams2Field("currentSector2Times", BinaryFieldType.floatingPoint, 7664, 4, 4),
-    Ams2Field("currentSector3Times", BinaryFieldType.floatingPoint, 7920, 4, 4),
-    Ams2Field("fastestSector1Times", BinaryFieldType.floatingPoint, 8176, 4, 4),
-    Ams2Field("fastestSector2Times", BinaryFieldType.floatingPoint, 8432, 4, 4),
-    Ams2Field("fastestSector3Times", BinaryFieldType.floatingPoint, 8688, 4, 4),
-    Ams2Field("fastestLapTimes", BinaryFieldType.floatingPoint, 8944, 4, 4),
-    Ams2Field("lastLapTimes", BinaryFieldType.floatingPoint, 9200, 4, 4),
-    Ams2Field("lapsInvalidated", BinaryFieldType.boolean, 9456, 1, 1),
-    Ams2Field("raceStates", BinaryFieldType.unsignedInteger, 9520, 4, 4),
-    Ams2Field("pitModes", BinaryFieldType.unsignedInteger, 9776, 4, 4),
-    Ams2Field("orientationsX", BinaryFieldType.floatingPoint, 10032, 4, 12),
-    Ams2Field("orientationsY", BinaryFieldType.floatingPoint, 10036, 4, 12),
-    Ams2Field("orientationsZ", BinaryFieldType.floatingPoint, 10040, 4, 12),
-    Ams2Field("speeds", BinaryFieldType.floatingPoint, 10800, 4, 4),
-    Ams2Field("carNames", BinaryFieldType.character, 11056, 64, 64),
-    Ams2Field("carClassNames", BinaryFieldType.character, 15152, 64, 64),
-    Ams2Field("pitSchedules", BinaryFieldType.unsignedInteger, 19548, 4, 4),
-    Ams2Field("highestFlagColours", BinaryFieldType.unsignedInteger, 19804, 4, 4),
-    Ams2Field("highestFlagReasons", BinaryFieldType.unsignedInteger, 20060, 4, 4),
-    Ams2Field("nationalities", BinaryFieldType.unsignedInteger, 20316, 4, 4),
+    Ams2Field(
+      "isActive",
+      BinaryFieldType.boolean,
+      28,
+      1,
+      100
+    ),
+    Ams2Field(
+      "name",
+      BinaryFieldType.character,
+      29,
+      64,
+      100
+    ),
+    Ams2Field(
+      "worldPositionX",
+      BinaryFieldType.floatingPoint,
+      96,
+      4,
+      100
+    ),
+    Ams2Field(
+      "worldPositionY",
+      BinaryFieldType.floatingPoint,
+      100,
+      4,
+      100
+    ),
+    Ams2Field(
+      "worldPositionZ",
+      BinaryFieldType.floatingPoint,
+      104,
+      4,
+      100
+    ),
+    Ams2Field(
+      "currentLapDistance",
+      BinaryFieldType.floatingPoint,
+      108,
+      4,
+      100
+    ),
+    Ams2Field(
+      "racePosition",
+      BinaryFieldType.unsignedInteger,
+      112,
+      4,
+      100
+    ),
+    Ams2Field(
+      "lapsCompleted",
+      BinaryFieldType.unsignedInteger,
+      116,
+      4,
+      100
+    ),
+    Ams2Field(
+      "currentLap",
+      BinaryFieldType.unsignedInteger,
+      120,
+      4,
+      100
+    ),
+    Ams2Field(
+      "currentSector",
+      BinaryFieldType.signedInteger,
+      124,
+      4,
+      100
+    ),
+    Ams2Field(
+      "currentSector1Times",
+      BinaryFieldType.floatingPoint,
+      7408,
+      4,
+      4
+    ),
+    Ams2Field(
+      "currentSector2Times",
+      BinaryFieldType.floatingPoint,
+      7664,
+      4,
+      4
+    ),
+    Ams2Field(
+      "currentSector3Times",
+      BinaryFieldType.floatingPoint,
+      7920,
+      4,
+      4
+    ),
+    Ams2Field(
+      "fastestSector1Times",
+      BinaryFieldType.floatingPoint,
+      8176,
+      4,
+      4
+    ),
+    Ams2Field(
+      "fastestSector2Times",
+      BinaryFieldType.floatingPoint,
+      8432,
+      4,
+      4
+    ),
+    Ams2Field(
+      "fastestSector3Times",
+      BinaryFieldType.floatingPoint,
+      8688,
+      4,
+      4
+    ),
+    Ams2Field(
+      "fastestLapTimes",
+      BinaryFieldType.floatingPoint,
+      8944,
+      4,
+      4
+    ),
+    Ams2Field(
+      "lastLapTimes",
+      BinaryFieldType.floatingPoint,
+      9200,
+      4,
+      4
+    ),
+    Ams2Field(
+      "lapsInvalidated",
+      BinaryFieldType.boolean,
+      9456,
+      1,
+      1
+    ),
+    Ams2Field(
+      "raceStates",
+      BinaryFieldType.unsignedInteger,
+      9520,
+      4,
+      4
+    ),
+    Ams2Field(
+      "pitModes",
+      BinaryFieldType.unsignedInteger,
+      9776,
+      4,
+      4
+    ),
+    Ams2Field(
+      "orientationsX",
+      BinaryFieldType.floatingPoint,
+      10032,
+      4,
+      12
+    ),
+    Ams2Field(
+      "orientationsY",
+      BinaryFieldType.floatingPoint,
+      10036,
+      4,
+      12
+    ),
+    Ams2Field(
+      "orientationsZ",
+      BinaryFieldType.floatingPoint,
+      10040,
+      4,
+      12
+    ),
+    Ams2Field(
+      "speeds",
+      BinaryFieldType.floatingPoint,
+      10800,
+      4,
+      4
+    ),
+    Ams2Field(
+      "carNames",
+      BinaryFieldType.character,
+      11056,
+      64,
+      64
+    ),
+    Ams2Field(
+      "carClassNames",
+      BinaryFieldType.character,
+      15152,
+      64,
+      64
+    ),
+    Ams2Field(
+      "pitSchedules",
+      BinaryFieldType.unsignedInteger,
+      19548,
+      4,
+      4
+    ),
+    Ams2Field(
+      "highestFlagColours",
+      BinaryFieldType.unsignedInteger,
+      19804,
+      4,
+      4
+    ),
+    Ams2Field(
+      "highestFlagReasons",
+      BinaryFieldType.unsignedInteger,
+      20060,
+      4,
+      4
+    ),
+    Ams2Field(
+      "nationalities",
+      BinaryFieldType.unsignedInteger,
+      20316,
+      4,
+      4
+    ),
   )

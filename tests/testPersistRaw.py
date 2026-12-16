@@ -28,13 +28,47 @@ class TestPersistRaw(unittest.TestCase):
   def test_batch(self) -> None:
     """Commits only after the expected verified count."""
     payload = bytearray(20700)
-    struct.pack_into("<I", payload, 0, 14)
+    struct.pack_into(
+      "<I",
+      payload,
+      0,
+      14
+    )
     sample, wheels, participants, exceptions = Ams2Decoder().Decode(bytes(payload), 1, "001.bin")
-    batch = RawBatch(StintSource("01", Path("01")), (sample,), wheels, participants, exceptions)
-    step  = PersistRaw(DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, "", DatabaseAuthentication.windows), DiagnosticsConfig("Bono", "%s start", "%s failed", "%s end | Elapsed: %.3f s", "Verified: %d", "Failed"))
+    batch = RawBatch(
+      StintSource("01", Path("01")),
+      (sample,),
+      wheels,
+      participants,
+      exceptions
+    )
+    step  = PersistRaw(
+      DatabaseConfig(
+        ".",
+        "Bono",
+        120,
+        "ODBC Driver 18 for SQL Server",
+        True,
+        False,
+        "",
+        DatabaseAuthentication.windows
+      ),
+      DiagnosticsConfig(
+        "Bono",
+        "%s start",
+        "%s failed",
+        "%s end | Elapsed: %.3f s",
+        "Verified: %d",
+        "Failed"
+      )
+    )
     step.databaseService = Mock()
     #
-    def Execute(procedure: StoredProcedure, parameters: PersistRawParameters, validateResult) -> tuple[tuple[int, int], ...]:
+    def Execute(
+      procedure: StoredProcedure,
+      parameters: PersistRawParameters,
+      validateResult
+    ) -> tuple[tuple[int, int], ...]:
       """Simulates the service's pre-commit result validation."""
       rows = ((1, 1),)
       validateResult(rows)
@@ -54,7 +88,11 @@ class TestPersistRaw(unittest.TestCase):
 
     step.databaseService.reset_mock()
     #
-    def ExecuteInvalid(procedure: StoredProcedure, parameters: PersistRawParameters, validateResult) -> tuple[tuple[int, int], ...]:
+    def ExecuteInvalid(
+      procedure: StoredProcedure,
+      parameters: PersistRawParameters,
+      validateResult
+    ) -> tuple[tuple[int, int], ...]:
       """Simulates a rejected pre-commit result."""
       rows = ((1, 0),)
       validateResult(rows)

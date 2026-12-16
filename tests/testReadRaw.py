@@ -24,8 +24,18 @@ class TestReadRaw(unittest.TestCase):
     with TemporaryDirectory() as directory:
       path    = Path(directory)
       payload = bytearray(20700)
-      struct.pack_into("<I", payload, 0, 14)
-      struct.pack_into("<f", payload, 6848, 35.5)
+      struct.pack_into(
+        "<I",
+        payload,
+        0,
+        14
+      )
+      struct.pack_into(
+        "<f",
+        payload,
+        6848,
+        35.5
+      )
       (path / "010.bin").write_bytes(payload)
       (path / "002.bin").write_bytes(payload)
       reader  = ReadRaw(StorageConfig(directory, 1))

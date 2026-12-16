@@ -27,7 +27,17 @@ class Ams2Decoder:
   sampleSlot:         Final[int]   = 0
 
   #
-  def Decode(self, payload: bytes, sampleIndex: int, fileName: str) -> tuple[RawSample, tuple[RawWheel, ...], tuple[RawParticipant, ...], tuple[RawValueException, ...]]:
+  def Decode(
+    self,
+    payload: bytes,
+    sampleIndex: int,
+    fileName: str
+  ) -> tuple[
+    RawSample,
+    tuple[RawWheel, ...],
+    tuple[RawParticipant, ...],
+    tuple[RawValueException, ...]
+  ]:
     """Decodes one complete source capture.
 
     Args:
@@ -36,7 +46,8 @@ class Ams2Decoder:
       fileName (str): Original source file name.
 
     Returns:
-      tuple[RawSample, tuple[RawWheel, ...], tuple[RawParticipant, ...], tuple[RawValueException, ...]]: Sample, wheel, participant and exceptional value records.
+      tuple[RawSample, tuple[RawWheel, ...], tuple[RawParticipant, ...], tuple[RawValueException, ...]]:
+        Sample, wheel, participant and exceptional value records.
 
     Raises:
       ValueError: If the binary layout or a field type is unsupported.
@@ -48,13 +59,61 @@ class Ams2Decoder:
       raise ValueError("Unsupported Shared Memory layout")
 
     exceptions: list[RawValueException] = []
-    sample = RawSample(sampleIndex, fileName, sha256(payload).digest(), *self.ReadFields(payload, layout.sampleFields, sampleIndex, RecordScope.sample, self.sampleSlot, exceptions))
-    wheels = tuple(RawWheel(sampleIndex, slot, *self.ReadFields(payload, layout.wheelFields, sampleIndex, RecordScope.wheel, slot, exceptions)) for slot in range(layout.wheelCount))
-    participants = tuple(RawParticipant(sampleIndex, slot, *self.ReadFields(payload, layout.participantFields, sampleIndex, RecordScope.participant, slot, exceptions)) for slot in range(layout.participantCount))
+    sample = RawSample(
+      sampleIndex,
+      fileName,
+      sha256(payload).digest(),
+      *self.ReadFields(
+        payload,
+        layout.sampleFields,
+        sampleIndex,
+        RecordScope.sample,
+        self.sampleSlot,
+        exceptions
+      )
+    )
+    wheels = tuple(
+      RawWheel(
+        sampleIndex,
+        slot,
+        *self.ReadFields(
+          payload,
+          layout.wheelFields,
+          sampleIndex,
+          RecordScope.wheel,
+          slot,
+          exceptions
+        )
+      )
+      for slot in range(layout.wheelCount)
+    )
+    participants = tuple(
+      RawParticipant(
+        sampleIndex,
+        slot,
+        *self.ReadFields(
+          payload,
+          layout.participantFields,
+          sampleIndex,
+          RecordScope.participant,
+          slot,
+          exceptions
+        )
+      )
+      for slot in range(layout.participantCount)
+    )
     return sample, wheels, participants, tuple(exceptions)
 
   #
-  def ReadFields(self, payload: bytes, fields: tuple[Ams2Field, ...], sampleIndex: int, scope: RecordScope, slot: int, exceptions: list[RawValueException]) -> tuple[object, ...]:
+  def ReadFields(
+    self,
+    payload: bytes,
+    fields: tuple[Ams2Field, ...],
+    sampleIndex: int,
+    scope: RecordScope,
+    slot: int,
+    exceptions: list[RawValueException]
+  ) -> tuple[object, ...]:
     """Reads fields and preserves special float and boolean representations.
 
     Args:
@@ -86,15 +145,35 @@ class Ams2Decoder:
           value = struct.unpack("<f", raw)[0]
 
           #
-          if not math.isfinite(value) or raw == self.negativeZero or (value != 0 and abs(value) < self.minimumNormalFloat):
-            exceptions.append(RawValueException(sampleIndex, scope, slot, field.name, raw))
+          if (
+            not math.isfinite(value)
+            or raw == self.negativeZero
+            or (value != 0 and abs(value) < self.minimumNormalFloat)
+          ):
+            exceptions.append(
+              RawValueException(
+                sampleIndex,
+                scope,
+                slot,
+                field.name,
+                raw
+              )
+            )
             value = None
         case BinaryFieldType.boolean:
           value = bool(raw[0])
 
           #
           if raw[0] not in (0, 1):
-            exceptions.append(RawValueException(sampleIndex, scope, slot, field.name, raw))
+            exceptions.append(
+              RawValueException(
+                sampleIndex,
+                scope,
+                slot,
+                field.name,
+                raw
+              )
+            )
         case BinaryFieldType.signedInteger:
           value = struct.unpack("<i", raw)[0]
         case BinaryFieldType.unsignedInteger:

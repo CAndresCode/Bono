@@ -16,10 +16,30 @@ from infrastructure.models.tableTypeDefinition import TableTypeDefinition
 class TableTypeCatalog:
   """Provides immutable definitions for the persistence contract."""
 
-  rawSample:          Final[TableTypeDefinition[RawSample]]          = TableTypeDefinition(TableType.rawSample, "dbo", "RawSampleV14Collection", RawSample)
-  rawWheel:           Final[TableTypeDefinition[RawWheel]]           = TableTypeDefinition(TableType.rawWheel, "dbo", "RawWheelCollection", RawWheel)
-  rawParticipant:     Final[TableTypeDefinition[RawParticipant]]     = TableTypeDefinition(TableType.rawParticipant, "dbo", "RawParticipantCollection", RawParticipant)
-  rawValueException:  Final[TableTypeDefinition[RawValueException]]  = TableTypeDefinition(TableType.rawValueException, "dbo", "RawValueExceptionCollection", RawValueException)
+  rawSample:          Final[TableTypeDefinition[RawSample]]          = TableTypeDefinition(
+    TableType.rawSample,
+    "dbo",
+    "RawSampleV14Collection",
+    RawSample
+  )
+  rawWheel:           Final[TableTypeDefinition[RawWheel]]           = TableTypeDefinition(
+    TableType.rawWheel,
+    "dbo",
+    "RawWheelCollection",
+    RawWheel
+  )
+  rawParticipant:     Final[TableTypeDefinition[RawParticipant]]     = TableTypeDefinition(
+    TableType.rawParticipant,
+    "dbo",
+    "RawParticipantCollection",
+    RawParticipant
+  )
+  rawValueException:  Final[TableTypeDefinition[RawValueException]]  = TableTypeDefinition(
+    TableType.rawValueException,
+    "dbo",
+    "RawValueExceptionCollection",
+    RawValueException
+  )
 
   #
   @classmethod

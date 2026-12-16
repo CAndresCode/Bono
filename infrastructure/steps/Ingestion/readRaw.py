@@ -87,7 +87,11 @@ class ReadRaw(BaseIngestionStep):
         before  = entry.stat()
         payload = entry.read_bytes()
         after   = entry.stat()
-        if before.st_size != after.st_size or before.st_mtime_ns != after.st_mtime_ns or len(payload) != Ams2SharedMemoryV14.sampleSize:
+        if (
+          before.st_size != after.st_size
+          or before.st_mtime_ns != after.st_mtime_ns
+          or len(payload) != Ams2SharedMemoryV14.sampleSize
+        ):
           raise ValueError(f"Incomplete or changing source: {entry}")
 
         sample, wheelRows, participantRows, exceptionRows = self.decoder.Decode(payload, int(entry.stem), entry.name)
@@ -98,7 +102,13 @@ class ReadRaw(BaseIngestionStep):
 
         #
         if len(samples) == self.config.batchSize:
-          yield RawBatch(stint, tuple(samples), tuple(wheels), tuple(participants), tuple(exceptions))
+          yield RawBatch(
+            stint,
+            tuple(samples),
+            tuple(wheels),
+            tuple(participants),
+            tuple(exceptions)
+          )
           samples.clear()
           wheels.clear()
           participants.clear()
@@ -106,4 +116,10 @@ class ReadRaw(BaseIngestionStep):
 
       #
       if samples:
-        yield RawBatch(stint, tuple(samples), tuple(wheels), tuple(participants), tuple(exceptions))
+        yield RawBatch(
+          stint,
+          tuple(samples),
+          tuple(wheels),
+          tuple(participants),
+          tuple(exceptions)
+        )

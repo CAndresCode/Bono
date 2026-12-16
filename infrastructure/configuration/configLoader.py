@@ -47,4 +47,8 @@ class ConfigLoader:
     databaseSettings = config["database"]
     databaseSettings["scriptsPath"] = str((path.resolve().parent / databaseSettings["scriptsPath"]).resolve())
     databaseSettings["authentication"] = DatabaseAuthentication(databaseSettings["authentication"])
-    return AppConfig(StorageConfig(**config["storage"]), DatabaseConfig(**databaseSettings), DiagnosticsConfig(**config["diagnostics"]))
+    return AppConfig(
+      StorageConfig(**config["storage"]),
+      DatabaseConfig(**databaseSettings),
+      DiagnosticsConfig(**config["diagnostics"])
+    )

@@ -14,7 +14,12 @@ from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.models.sqlConnectionString import SqlConnectionString
 from infrastructure.models.tableParameter import TableParameter
 from infrastructure.models.tableTypeCatalog import TableTypeCatalog
-from infrastructure.models.databaseParameterTypes import DatabaseParameter, DatabaseScalar, DriverParameter, DatabaseRows
+from infrastructure.models.databaseParameterTypes import (
+  DatabaseParameter,
+  DatabaseScalar,
+  DriverParameter,
+  DatabaseRows
+)
 
 
 class DatabaseService:
@@ -86,7 +91,12 @@ class DatabaseService:
     return self.connection
 
   #
-  def Execute(self, procedure: StoredProcedure, parameters: Sequence[DatabaseParameter] | object = (), validateResult: Callable[[DatabaseRows], None] | None = None) -> DatabaseRows:
+  def Execute(
+    self,
+    procedure: StoredProcedure,
+    parameters: Sequence[DatabaseParameter] | object = (),
+    validateResult: Callable[[DatabaseRows], None] | None = None
+  ) -> DatabaseRows:
     """Executes a parameterized SQL script in a transaction and returns its result rows.
 
     Args:

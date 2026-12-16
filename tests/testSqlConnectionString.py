@@ -16,7 +16,16 @@ class TestSqlConnectionString(unittest.TestCase):
   #
   def test_default_settings(self) -> None:
     """Preserves the existing connection string contract."""
-    config = DatabaseConfig(".", "Bono", 120, "ODBC Driver 18 for SQL Server", True, False, "", DatabaseAuthentication.windows)
+    config = DatabaseConfig(
+      ".",
+      "Bono",
+      120,
+      "ODBC Driver 18 for SQL Server",
+      True,
+      False,
+      "",
+      DatabaseAuthentication.windows
+    )
     self.assertEqual(
       SqlConnectionString(config).Build(),
       "DRIVER={ODBC Driver 18 for SQL Server};SERVER={.};DATABASE={Bono};"
@@ -26,7 +35,16 @@ class TestSqlConnectionString(unittest.TestCase):
   #
   def test_escape_and_flags(self) -> None:
     """Escapes delimiters and preserves configured security flags."""
-    config = DatabaseConfig("host;instance}", "Bono", 120, "ODBC Driver 18 for SQL Server", False, True, "", DatabaseAuthentication.windows)
+    config = DatabaseConfig(
+      "host;instance}",
+      "Bono",
+      120,
+      "ODBC Driver 18 for SQL Server",
+      False,
+      True,
+      "",
+      DatabaseAuthentication.windows
+    )
     self.assertEqual(
       SqlConnectionString(config).Build(),
       "DRIVER={ODBC Driver 18 for SQL Server};SERVER={host;instance}}};DATABASE={Bono};"

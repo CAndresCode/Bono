@@ -41,4 +41,7 @@ class DiscoverStints(BaseIngestionStep):
       entry for entry in self.path.iterdir()
       if entry.is_dir() and entry.name.isascii() and entry.name.isdecimal()
     )
-    return tuple(StintSource(entry.name, entry) for entry in sorted(directories, key=lambda entry: (int(entry.name), entry.name)))
+    return tuple(
+      StintSource(entry.name, entry)
+      for entry in sorted(directories, key=lambda entry: (int(entry.name), entry.name))
+    )
