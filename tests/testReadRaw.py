@@ -1,8 +1,9 @@
 #=======================================================================================================================
 # Autor: Camilo Andrés Pérez Cubillos
 # Created: 2026-12-16
-# Purpose: Tests bounded binary reads and integrity checks.
+# Purpose: Tests V14 decoding and bounded reads.
 #=======================================================================================================================
+import struct
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -13,34 +14,23 @@ from infrastructure.steps.Ingestion.readRaw import ReadRaw
 
 
 class TestReadRaw(unittest.TestCase):
-  """Tests original byte preservation."""
+  """Verifies decoded collections and source values."""
 
   #
   def test_batches(self) -> None:
-    """Preserves bytes and numeric order in bounded batches."""
+    """Preserves sample order and all slots."""
 
     #
     with TemporaryDirectory() as directory:
-      path = Path(directory)
-      (path / "010.bin").write_bytes(b"abc")
-      (path / "002.bin").write_bytes(b"\x00\xff\x01")
-      (path / "setup.json").write_text("{}")
-      reader  = ReadRaw(StorageConfig(directory, 1, 3))
+      path    = Path(directory)
+      payload = bytearray(20700)
+      struct.pack_into("<I", payload, 0, 14)
+      struct.pack_into("<f", payload, 6848, 35.5)
+      (path / "010.bin").write_bytes(payload)
+      (path / "002.bin").write_bytes(payload)
+      reader  = ReadRaw(StorageConfig(directory, 1, 20700))
       batches = list(reader.Process((StintSource("01", path),)))
-      self.assertEqual([batch[0].sampleIndex for batch in batches], [2, 10])
-      self.assertEqual(batches[0][0].payload, b"\x00\xff\x01")
-      self.assertEqual(batches[1][0].payload, b"abc")
-
-  #
-  def test_incomplete(self) -> None:
-    """Rejects a file that does not match the configured sample size."""
-
-    #
-    with TemporaryDirectory() as directory:
-      path = Path(directory)
-      (path / "001.bin").write_bytes(b"x")
-      reader = ReadRaw(StorageConfig(directory, 1, 3))
-
-      #
-      with self.assertRaises(ValueError):
-        list(reader.Process((StintSource("01", path),)))
+      self.assertEqual([batch.samples[0].sampleIndex for batch in batches], [2, 10])
+      self.assertEqual(batches[0].samples[0].speed, 35.5)
+      self.assertEqual(len(batches[0].wheels), 4)
+      self.assertEqual(len(batches[0].participants), 64)

@@ -1,35 +1,36 @@
 #=======================================================================================================================
 # Autor: Camilo Andrés Pérez Cubillos
 # Created: 2026-12-16
-# Purpose: Consumes raw batches and persists them through SQL Server procedures.
+# Purpose: Persists decoded batches through a single SQL Server stored procedure.
 #=======================================================================================================================
 import logging
-from collections.abc import Iterator
 from pathlib import Path
+from collections.abc import Iterator
+from dataclasses import astuple
 
 from application.abc.baseIngestionStep import BaseIngestionStep
 from domain.configuration.databaseConfig import DatabaseConfig
-from domain.models.rawSample import RawSample
+from domain.models.rawBatch import RawBatch
 from infrastructure.services.sqlServer import SqlServer
 
 
 class PersistRaw(BaseIngestionStep):
-  """Persists bounded raw sample batches through SQL execution scripts."""
+  """Passes complete collections to SQL Server."""
 
   #
   def __init__(self, config: DatabaseConfig) -> None:
-    """Initializes the database service and execution script location."""
+    """Initializes the reusable SQL service."""
     self.sqlServer   = SqlServer(config)
     self.scriptsPath = Path(__file__).resolve().parents[3] / "sql" / "execution"
     self.logger      = logging.getLogger("Bono")
 
   #
   def Process(self, data: object) -> int:
-    """Consumes batches and returns the number of newly inserted samples."""
+    """Persists and verifies each batch in one transaction."""
 
     #
     if not isinstance(data, Iterator):
-      raise TypeError("Expected an iterator of raw batches")
+      raise TypeError("Expected raw batch iterator")
 
     #
     inserted = 0
@@ -39,42 +40,39 @@ class PersistRaw(BaseIngestionStep):
       for batch in data:
 
         #
-        if not isinstance(batch, tuple) or not all(isinstance(sample, RawSample) for sample in batch):
-          raise TypeError("Expected a tuple of raw samples")
-
-        #
-        if not batch:
-          continue
+        if not isinstance(batch, RawBatch):
+          raise TypeError("Expected RawBatch")
 
         self.sqlServer.Connect()
         inserted += self.Persist(batch)
     finally:
       self.sqlServer.Disconnect()
 
-    self.logger.info("New raw samples: %d", inserted)
+    self.logger.info("Verified newly inserted samples: %d", inserted)
     return inserted
 
   #
-  def Persist(self, batch: tuple[RawSample, ...]) -> int:
-    """Persists one batch atomically, preserving the binary payload."""
+  def Persist(self, batch: RawBatch) -> int:
+    """Passes typed collections and commits only after SQL verification."""
 
     #
     try:
-      samples = [
-        "RawSampleCollection",
-        "dbo",
-        *((sample.stintPath, sample.sampleIndex, sample.stintId, sample.fileName, sample.payload) for sample in batch)
-      ]
-      rows    = self.sqlServer.Execute(self.scriptsPath / "persistRaw.sql", (samples,))
+      samples      = ["RawSampleV14Collection", "dbo", *(astuple(row) for row in batch.samples)]
+      wheels       = ["RawWheelCollection", "dbo", *(astuple(row) for row in batch.wheels)]
+      participants = ["RawParticipantCollection", "dbo", *(astuple(row) for row in batch.participants)]
+      exceptions   = ["RawValueExceptionCollection", "dbo", *(astuple(row) for row in batch.exceptions)]
+      rows         = self.sqlServer.Execute(self.scriptsPath / "persistRaw.sql", (
+        batch.source.stintId, str(batch.source.path.resolve()), samples, wheels, participants, exceptions
+      ))
 
       #
-      if len(rows) != 1 or len(rows[0]) != 1:
-        raise ValueError("Unexpected SQL Server result")
+      if len(rows) != 1 or len(rows[0]) != 2:
+        raise ValueError("Unexpected SQL verification result")
 
       #
-      inserted = int(rows[0][0])
-      if not 0 <= inserted <= len(batch):
-        raise ValueError("Unexpected SQL Server insertion count")
+      inserted, verified = map(int, rows[0])
+      if not 0 <= inserted <= len(batch.samples) or verified != len(batch.samples):
+        raise ValueError("SQL verification failed")
 
       self.sqlServer.Commit()
       return inserted

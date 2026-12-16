@@ -1,18 +1,14 @@
 # Bono
 
-Python 3.12.10 / Windows / SQL Server.
+Python 3.12.10 / Windows / SQL Server / pyodbc.
 
-IngestionPipeline owns its steps: DiscoverStints, ReadRaw, PersistRaw. Run only after Nexus has stopped writing. Each numbered BIN is preserved as original bytes in varbinary(max); no decoding, source modification or setup ingestion is performed.
+IngestionPipeline discovers stints, decodes all Shared Memory V14 fields and sends relational TVPs to dbo.PersistRaw. The SQL procedure resolves catalog IDs, inserts missing records and compares every persisted row against its source collection before the batch commits. No BIN is deleted. Run only when Nexus is stopped.
 
-## Setup
+## Deploy
+Use the previously delivered relational tables and catalog scripts on a Bono database. Do not use the old binary payload schema. Deploy sql/types/rawSampleV14Collection.sql, rawWheelCollection.sql, rawParticipantCollection.sql, rawValueExceptionCollection.sql, then sql/procedures/sourceCode.sql and persistRaw.sql. Configure the SQL instance and install requirements.txt and Microsoft ODBC Driver 18.
 
-1. Install Microsoft ODBC Driver 18 for SQL Server and run python -m pip install -r requirements.txt.
-2. Execute sql/schema/createSchema.sql in SQL Server Management Studio, then sql/types/rawSampleCollection.sql and sql/procedures/persistRaw.sql in Bono, in that order.
-3. Configure app.config.json. The server "." is a placeholder for a local default instance. Windows integrated authentication is used. Encryption and certificate verification are enabled by default; configure a trusted server certificate. Grant the executing account EXECUTE on dbo.PersistRaw and EXECUTE and REFERENCES on TYPE::dbo.RawSampleCollection.
-4. Stop Nexus before running python main.py.
+The decoder uses audited explicit little-endian offsets rather than ctypes to avoid native padding dependencies. sql/fieldMapping.csv documents the field mapping. Special float representations and noncanonical bool bytes are preserved in RawValueException. Padding bytes are not stored.
 
-The reusable SqlServer service opens one connection, executes parameterized SQL files, commits or rolls back transactions, and disconnects. PersistRaw sends each batch directly as one table-valued parameter (TVP) to dbo.PersistRaw through sql/execution/persistRaw.sql. The stored procedure exclusively owns INSERT and duplicate/conflict checks. No client-created temporary tables or staging inserts are needed. No PowerShell is required.
-
-Batches commit independently; a failed run can leave earlier batches committed. Re-running skips identical source identities and rejects conflicting data. Do not reuse or rename source directories; the absolute stint path and sample index form the identity. ReadRaw is lazy, so file reading is included in PersistRaw timing. Live SQL Server compatibility and throughput require testing.
+Verification is transactional per batch; no whole-stint deletion clearance is implemented. SQL Server/ODBC integration tests remain required, including empty exception TVPs and binary payload transmission. Keep original BINs until full source-to-database verification and backup restore tests are completed.
 
 Tests: python -m unittest discover -s tests -v
