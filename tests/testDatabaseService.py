@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from domain.configuration.databaseConfig import DatabaseConfig
+from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.services.databaseService import DatabaseService
 
 
@@ -49,9 +50,10 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
-      script = Path(directory) / "execute.sql"
+      service.scriptsPath = Path(directory)
+      script = service.scriptsPath / StoredProcedure.persistRaw.value
       script.write_text("EXEC dbo.Example ?", encoding="utf-8")
-      self.assertEqual(service.Execute(script, (b"abc",)), ((1,),))
+      self.assertEqual(service.Execute(StoredProcedure.persistRaw, (b"abc",)), ((1,),))
 
     cursor.execute.assert_called_once_with("EXEC dbo.Example ?", b"abc")
     cursor.close.assert_called_once()
@@ -73,9 +75,10 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
-      script = Path(directory) / "execute.sql"
+      service.scriptsPath = Path(directory)
+      script = service.scriptsPath / StoredProcedure.persistRaw.value
       script.write_text("{CALL dbo.PersistRaw (?)}", encoding="utf-8")
-      self.assertEqual(service.Execute(script, (samples,)), ((1,),))
+      self.assertEqual(service.Execute(StoredProcedure.persistRaw, (samples,)), ((1,),))
 
     cursor.execute.assert_called_once_with("{CALL dbo.PersistRaw (?)}", samples)
     service.Disconnect()
@@ -98,12 +101,13 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
-      script = Path(directory) / "execute.sql"
+      service.scriptsPath = Path(directory)
+      script = service.scriptsPath / StoredProcedure.persistRaw.value
       script.write_text("EXEC dbo.Example", encoding="utf-8")
 
       #
       with self.assertRaises(ValueError):
-        service.Execute(script, validateResult=ValidateResult)
+        service.Execute(StoredProcedure.persistRaw, validateResult=ValidateResult)
 
     connect.return_value.rollback.assert_called_once()
     connect.return_value.commit.assert_not_called()
@@ -120,16 +124,17 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
-      script = Path(directory) / "execute.sql"
+      service.scriptsPath = Path(directory)
+      script = service.scriptsPath / StoredProcedure.persistRaw.value
       script.write_text("EXEC dbo.Example ?", encoding="utf-8")
-      service.ExecuteMany(script, [(1,), (2,)])
+      service.ExecuteMany(StoredProcedure.persistRaw, [(1,), (2,)])
       connect.return_value.commit.assert_called_once()
       connect.return_value.rollback.assert_not_called()
       cursor.executemany.side_effect = RuntimeError("Execution failed")
 
       #
       with self.assertRaises(RuntimeError):
-        service.ExecuteMany(script, [(3,)])
+        service.ExecuteMany(StoredProcedure.persistRaw, [(3,)])
 
     connect.return_value.commit.assert_called_once()
     connect.return_value.rollback.assert_called_once()
@@ -148,12 +153,33 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
-      script = Path(directory) / "execute.sql"
+      service.scriptsPath = Path(directory)
+      script = service.scriptsPath / StoredProcedure.persistRaw.value
       script.write_text("EXEC dbo.Example", encoding="utf-8")
 
       #
       with self.assertRaises(RuntimeError):
-        service.Execute(script)
+        service.Execute(StoredProcedure.persistRaw)
 
     connect.return_value.rollback.assert_called_once()
+    service.Disconnect()
+
+  #
+  @patch("infrastructure.services.databaseService.pyodbc.connect")
+  def test_invalid_procedure(self, connect) -> None:
+    """Rejects arbitrary strings and paths before executing SQL."""
+    service = DatabaseService(DatabaseConfig(".", "Bono", 120))
+    service.Connect()
+
+    #
+    with self.assertRaises(TypeError):
+      service.Execute("persistRaw.sql")
+
+    #
+    with self.assertRaises(TypeError):
+      service.ExecuteMany(Path("persistRaw.sql"), [(1,)])
+
+    connect.return_value.cursor.assert_not_called()
+    connect.return_value.commit.assert_not_called()
+    self.assertEqual(connect.return_value.rollback.call_count, 2)
     service.Disconnect()

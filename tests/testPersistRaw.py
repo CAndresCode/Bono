@@ -11,6 +11,7 @@ from unittest.mock import Mock
 from domain.configuration.databaseConfig import DatabaseConfig
 from domain.models.rawBatch import RawBatch
 from domain.models.stintSource import StintSource
+from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.services.ams2Decoder import Ams2Decoder
 from infrastructure.steps.Ingestion.persistRaw import PersistRaw
 
@@ -28,7 +29,7 @@ class TestPersistRaw(unittest.TestCase):
     step  = PersistRaw(DatabaseConfig(".", "Bono", 120))
     step.databaseService = Mock()
     #
-    def Execute(scriptPath: Path, parameters: tuple[object, ...], validateResult) -> tuple[tuple[int, int], ...]:
+    def Execute(procedure: StoredProcedure, parameters: tuple[object, ...], validateResult) -> tuple[tuple[int, int], ...]:
       """Simulates the service's pre-commit result validation."""
       rows = ((1, 1),)
       validateResult(rows)
@@ -37,12 +38,13 @@ class TestPersistRaw(unittest.TestCase):
     step.databaseService.Execute.side_effect = Execute
     self.assertEqual(step.Process(iter([batch])), 1)
     step.databaseService.Execute.assert_called_once()
+    self.assertIs(step.databaseService.Execute.call_args.args[0], StoredProcedure.persistRaw)
     step.databaseService.Commit.assert_not_called()
     step.databaseService.Disconnect.assert_called_once()
 
     step.databaseService.reset_mock()
     #
-    def ExecuteInvalid(scriptPath: Path, parameters: tuple[object, ...], validateResult) -> tuple[tuple[int, int], ...]:
+    def ExecuteInvalid(procedure: StoredProcedure, parameters: tuple[object, ...], validateResult) -> tuple[tuple[int, int], ...]:
       """Simulates a rejected pre-commit result."""
       rows = ((1, 0),)
       validateResult(rows)

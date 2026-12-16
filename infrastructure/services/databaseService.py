@@ -9,6 +9,7 @@ from collections.abc import Callable, Sequence
 import pyodbc
 
 from domain.configuration.databaseConfig import DatabaseConfig
+from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.models.sqlConnectionString import SqlConnectionString
 
 
@@ -22,8 +23,9 @@ class DatabaseService:
     Args:
       config (DatabaseConfig): Database connection settings.
     """
-    self.config      = config
-    self.connection: pyodbc.Connection | None = None
+    self.config                                  = config
+    self.connection: pyodbc.Connection | None    = None
+    self.scriptsPath                             = Path(__file__).resolve().parents[2] / "sql" / "execution"
 
   #
   def Connect(self) -> None:
@@ -80,11 +82,11 @@ class DatabaseService:
     return self.connection
 
   #
-  def Execute(self, scriptPath: Path, parameters: Sequence[object] = (), validateResult: Callable[[tuple[tuple[object, ...], ...]], None] | None = None) -> tuple[tuple[object, ...], ...]:
+  def Execute(self, procedure: StoredProcedure, parameters: Sequence[object] = (), validateResult: Callable[[tuple[tuple[object, ...], ...]], None] | None = None) -> tuple[tuple[object, ...], ...]:
     """Executes a parameterized SQL script in a transaction and returns its result rows.
 
     Args:
-      scriptPath (Path): Path to the SQL execution script.
+      procedure (StoredProcedure): Registered stored procedure to execute.
       parameters (Sequence[object]): Bound ODBC parameter values.
       validateResult (Callable | None): Optional result validation before commit.
 
@@ -92,6 +94,7 @@ class DatabaseService:
       tuple[tuple[object, ...], ...]: Rows from the first tabular result, or an empty tuple.
 
     Raises:
+      TypeError: If the procedure is not a StoredProcedure member.
       OSError: If the SQL script cannot be read.
       RuntimeError: If the service is not connected.
       pyodbc.Error: If database execution, result retrieval or transaction management fails.
@@ -100,7 +103,7 @@ class DatabaseService:
     #
     connection = self.GetConnection()
     try:
-      sql    = scriptPath.read_text(encoding="utf-8")
+      sql    = self.LoadScript(procedure)
       cursor = connection.cursor()
 
       #
@@ -138,14 +141,15 @@ class DatabaseService:
       raise
 
   #
-  def ExecuteMany(self, scriptPath: Path, parameters: Sequence[Sequence[object]]) -> None:
+  def ExecuteMany(self, procedure: StoredProcedure, parameters: Sequence[Sequence[object]]) -> None:
     """Executes all parameter sets in a single transaction.
 
     Args:
-      scriptPath (Path): Path to the SQL execution script.
+      procedure (StoredProcedure): Registered stored procedure to execute.
       parameters (Sequence[Sequence[object]]): Parameter sets to execute.
 
     Raises:
+      TypeError: If the procedure is not a StoredProcedure member.
       OSError: If the SQL script cannot be read.
       RuntimeError: If the service is not connected.
       pyodbc.Error: If database execution fails.
@@ -153,7 +157,7 @@ class DatabaseService:
     #
     connection = self.GetConnection()
     try:
-      sql    = scriptPath.read_text(encoding="utf-8")
+      sql    = self.LoadScript(procedure)
       cursor = connection.cursor()
 
       #
@@ -166,6 +170,27 @@ class DatabaseService:
     except BaseException:
       self.Rollback()
       raise
+
+  #
+  def LoadScript(self, procedure: StoredProcedure) -> str:
+    """Loads the execution script associated with a registered procedure.
+
+    Args:
+      procedure (StoredProcedure): Stored procedure identifier.
+
+    Returns:
+      str: SQL execution script.
+
+    Raises:
+      TypeError: If the identifier is not a StoredProcedure member.
+      OSError: If the execution script cannot be read.
+    """
+
+    #
+    if not isinstance(procedure, StoredProcedure):
+      raise TypeError("Expected a StoredProcedure member")
+
+    return (self.scriptsPath / procedure.value).read_text(encoding="utf-8")
 
   #
   def Commit(self) -> None:

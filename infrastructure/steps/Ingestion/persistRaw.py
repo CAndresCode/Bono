@@ -4,13 +4,13 @@
 # Purpose: Persists decoded batches through a single SQL Server stored procedure.
 #=======================================================================================================================
 import logging
-from pathlib import Path
 from collections.abc import Iterator
 from dataclasses import astuple
 
 from application.abc.baseIngestionStep import BaseIngestionStep
 from domain.configuration.databaseConfig import DatabaseConfig
 from domain.models.rawBatch import RawBatch
+from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.services.databaseService import DatabaseService
 
 
@@ -24,9 +24,8 @@ class PersistRaw(BaseIngestionStep):
     Args:
       config (DatabaseConfig): Database connection settings.
     """
-    self.databaseService   = DatabaseService(config)
-    self.scriptsPath = Path(__file__).resolve().parents[3] / "sql" / "execution"
-    self.logger      = logging.getLogger("Bono")
+    self.databaseService  = DatabaseService(config)
+    self.logger           = logging.getLogger("Bono")
 
   #
   def Process(self, data: object) -> int:
@@ -104,7 +103,7 @@ class PersistRaw(BaseIngestionStep):
       if not 0 <= inserted <= len(batch.samples) or verified != len(batch.samples):
         raise ValueError("SQL verification failed")
 
-    rows = self.databaseService.Execute(self.scriptsPath / "persistRaw.sql", (
+    rows = self.databaseService.Execute(StoredProcedure.persistRaw, (
       batch.source.stintId, str(batch.source.path.resolve()), samples, wheels, participants, exceptions
     ), validateResult=ValidateResult)
 
