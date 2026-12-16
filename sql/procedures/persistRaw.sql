@@ -1,5 +1,4 @@
-USE [Bono];
-GO
+-- Execute against the target database configured in app.config.json.
 CREATE OR ALTER PROCEDURE dbo.PersistRaw
   @sourceStintId NVARCHAR(64),
   @sourcePath NVARCHAR(400),

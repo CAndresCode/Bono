@@ -1,11 +1,4 @@
-USE [master];
-GO
-IF DB_ID(N'Bono') IS NULL
-  CREATE DATABASE [Bono];
-GO
-
-USE [Bono];
-GO
+-- Execute against the target database configured in app.config.json.
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
@@ -18,8 +11,6 @@ CREATE TABLE [dbo].[Stint] (
 );
 GO
 
-USE [Bono];
-GO
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
@@ -161,8 +152,6 @@ CREATE TABLE [dbo].[RawSample] (
 );
 GO
 
-USE [Bono];
-GO
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
@@ -203,8 +192,6 @@ CREATE TABLE [dbo].[RawWheel] (
 );
 GO
 
-USE [Bono];
-GO
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
@@ -249,8 +236,6 @@ CREATE TABLE [dbo].[RawParticipant] (
 );
 GO
 
-USE [Bono];
-GO
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO

@@ -1,5 +1,4 @@
-USE [Bono];
-GO
+-- Execute against the target database configured in app.config.json.
 IF TYPE_ID(N'dbo.RawParticipantCollection') IS NULL
   CREATE TYPE dbo.RawParticipantCollection AS TABLE (
     [sampleIndex] BIGINT NOT NULL,

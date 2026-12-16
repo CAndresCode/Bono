@@ -1,5 +1,4 @@
-USE [Bono];
-GO
+-- Execute against the target database configured in app.config.json.
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;
 

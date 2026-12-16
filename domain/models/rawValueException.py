@@ -4,6 +4,7 @@
 # Purpose: Preserves otherwise unrepresentable source field bits.
 #=======================================================================================================================
 from dataclasses import dataclass
+from typing import ClassVar
 
 from domain.enums.recordScope import RecordScope
 
@@ -11,6 +12,8 @@ from domain.enums.recordScope import RecordScope
 @dataclass(frozen=True, slots=True)
 class RawValueException:
   """Preserves exceptional source values."""
+
+  sampleSlot: ClassVar[int] = 0
 
   sampleIndex:  int
   scope:        RecordScope

@@ -6,7 +6,6 @@
 import math
 import struct
 from hashlib import sha256
-from typing import Final
 
 from domain.enums.recordScope import RecordScope
 from infrastructure.enums.binaryFieldType import BinaryFieldType
@@ -17,14 +16,11 @@ from domain.models.rawParticipant import RawParticipant
 from domain.models.rawValueException import RawValueException
 from infrastructure.models.ams2Field import Ams2Field
 from infrastructure.models.ams2SharedMemoryV14 import Ams2SharedMemoryV14
+from infrastructure.models.ieee754Binary32 import Ieee754Binary32
 
 
 class Ams2Decoder:
   """Decodes the audited binary layout using explicit little-endian offsets."""
-
-  negativeZero:       Final[bytes] = b"\x00\x00\x00\x80"
-  minimumNormalFloat: Final[float] = 2 ** -126
-  sampleSlot:         Final[int]   = 0
 
   #
   def Decode(
@@ -70,7 +66,7 @@ class Ams2Decoder:
         layout.sampleFields,
         sampleIndex,
         RecordScope.sample,
-        self.sampleSlot,
+        RawValueException.sampleSlot,
         exceptions
       )
     )
@@ -153,8 +149,8 @@ class Ams2Decoder:
           #
           if (
             not math.isfinite(value)
-            or raw == self.negativeZero
-            or (value != 0 and abs(value) < self.minimumNormalFloat)
+            or raw == Ieee754Binary32.negativeZero
+            or (value != 0 and abs(value) < Ieee754Binary32.minimumNormalFloat)
           ):
             exceptions.append(
               RawValueException(

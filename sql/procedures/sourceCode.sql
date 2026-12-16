@@ -1,5 +1,4 @@
-USE [Bono];
-GO
+-- Execute against the target database configured in app.config.json.
 CREATE OR ALTER FUNCTION dbo.SourceCode(@raw VARBINARY(64))
 RETURNS VARBINARY(64)
 AS

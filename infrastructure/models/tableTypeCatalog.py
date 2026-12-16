@@ -16,10 +16,12 @@ from infrastructure.models.tableTypeDefinition import TableTypeDefinition
 class TableTypeCatalog:
   """Provides immutable definitions for the persistence contract."""
 
+  schema: Final[str] = "dbo"
+
   #
   rawSample:          Final[TableTypeDefinition[RawSample]]          = TableTypeDefinition(
     TableType.rawSample,
-    "dbo",
+    schema,
     "RawSampleV14Collection",
     RawSample
   )
@@ -27,7 +29,7 @@ class TableTypeCatalog:
   #
   rawWheel:           Final[TableTypeDefinition[RawWheel]]           = TableTypeDefinition(
     TableType.rawWheel,
-    "dbo",
+    schema,
     "RawWheelCollection",
     RawWheel
   )
@@ -35,7 +37,7 @@ class TableTypeCatalog:
   #
   rawParticipant:     Final[TableTypeDefinition[RawParticipant]]     = TableTypeDefinition(
     TableType.rawParticipant,
-    "dbo",
+    schema,
     "RawParticipantCollection",
     RawParticipant
   )
@@ -43,7 +45,7 @@ class TableTypeCatalog:
   #
   rawValueException:  Final[TableTypeDefinition[RawValueException]]  = TableTypeDefinition(
     TableType.rawValueException,
-    "dbo",
+    schema,
     "RawValueExceptionCollection",
     RawValueException
   )
