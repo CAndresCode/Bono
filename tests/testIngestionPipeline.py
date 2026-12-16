@@ -30,6 +30,8 @@ class TestIngestionPipeline(unittest.TestCase):
     #
     with TemporaryDirectory() as directory:
       (Path(directory) / "01").mkdir()
+
+      #
       pipeline = IngestionPipeline(
         AppConfig(
           StorageConfig(directory, 500),
@@ -63,6 +65,8 @@ class TestIngestionPipeline(unittest.TestCase):
   #
   def test_sequential_execution(self) -> None:
     """Passes each step result to the next step."""
+
+    #
     pipeline = IngestionPipeline(
       AppConfig(
         StorageConfig(".", 500),
@@ -98,6 +102,8 @@ class TestIngestionPipeline(unittest.TestCase):
   #
   def test_short_circuit(self) -> None:
     """Stops execution when a step returns None."""
+
+    #
     pipeline = IngestionPipeline(
       AppConfig(
         StorageConfig(".", 500),

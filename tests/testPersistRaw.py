@@ -35,6 +35,8 @@ class TestPersistRaw(unittest.TestCase):
       14
     )
     sample, wheels, participants, exceptions = Ams2Decoder().Decode(bytes(payload), 1, "001.bin")
+
+    #
     batch = RawBatch(
       StintSource("01", Path("01")),
       (sample,),
@@ -42,6 +44,8 @@ class TestPersistRaw(unittest.TestCase):
       participants,
       exceptions
     )
+
+    #
     step  = PersistRaw(
       DatabaseConfig(
         ".",

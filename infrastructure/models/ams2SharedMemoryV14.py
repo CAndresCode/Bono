@@ -17,6 +17,7 @@ class Ams2SharedMemoryV14:
   wheelCount:        Final[int] = 4
   participantCount:  Final[int] = 64
 
+  #
   sampleFields: Final[tuple[Ams2Field, ...]] = (
     Ams2Field(
       "version",
@@ -902,6 +903,7 @@ class Ams2SharedMemoryV14:
     ),
   )
 
+  #
   wheelFields: Final[tuple[Ams2Field, ...]] = (
     Ams2Field(
       "tyreFlags",
@@ -1094,6 +1096,7 @@ class Ams2SharedMemoryV14:
     ),
   )
 
+  #
   participantFields: Final[tuple[Ams2Field, ...]] = (
     Ams2Field(
       "isActive",

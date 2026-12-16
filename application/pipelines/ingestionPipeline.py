@@ -31,6 +31,7 @@ class IngestionPipeline:
     self.diagnostics  = config.diagnostics
     self.logger       = logging.getLogger(self.diagnostics.loggerName)
 
+    #
     self.steps: list[BaseIngestionStep] = [
       DiscoverStints(config.storage),
       ReadRaw(config.storage),

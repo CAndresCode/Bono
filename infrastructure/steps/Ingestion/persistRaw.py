@@ -85,6 +85,7 @@ class PersistRaw(BaseIngestionStep):
       ValueError: If the stored procedure returns an invalid verification result.
     """
 
+    #
     parameters = PersistRawParameters(
       sourceStintId = batch.source.stintId,
       sourcePath    = str(batch.source.path.resolve()),

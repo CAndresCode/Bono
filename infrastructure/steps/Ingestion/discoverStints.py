@@ -37,6 +37,8 @@ class DiscoverStints(BaseIngestionStep):
     Raises:
       OSError: If the source cannot be accessed.
     """
+
+    #
     directories = (
       entry for entry in self.path.iterdir()
       if entry.is_dir() and entry.name.isascii() and entry.name.isdecimal()

@@ -59,6 +59,8 @@ class Ams2Decoder:
       raise ValueError("Unsupported Shared Memory layout")
 
     exceptions: list[RawValueException] = []
+
+    #
     sample = RawSample(
       sampleIndex,
       fileName,
@@ -72,6 +74,8 @@ class Ams2Decoder:
         exceptions
       )
     )
+
+    #
     wheels = tuple(
       RawWheel(
         sampleIndex,
@@ -87,6 +91,8 @@ class Ams2Decoder:
       )
       for slot in range(layout.wheelCount)
     )
+
+    #
     participants = tuple(
       RawParticipant(
         sampleIndex,

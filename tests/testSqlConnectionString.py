@@ -16,6 +16,8 @@ class TestSqlConnectionString(unittest.TestCase):
   #
   def test_default_settings(self) -> None:
     """Preserves the existing connection string contract."""
+
+    #
     config = DatabaseConfig(
       ".",
       "Bono",
@@ -35,6 +37,8 @@ class TestSqlConnectionString(unittest.TestCase):
   #
   def test_escape_and_flags(self) -> None:
     """Escapes delimiters and preserves configured security flags."""
+
+    #
     config = DatabaseConfig(
       "host;instance}",
       "Bono",

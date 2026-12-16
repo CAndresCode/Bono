@@ -23,6 +23,8 @@ class TestDatabaseService(unittest.TestCase):
   @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_connection(self, connect) -> None:
     """Reuses a connection and closes it explicitly."""
+
+    #
     service = DatabaseService(
       DatabaseConfig(
         ".",
@@ -55,6 +57,8 @@ class TestDatabaseService(unittest.TestCase):
   @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_execute(self, connect) -> None:
     """Reads SQL from disk and binds the binary parameter."""
+
+    #
     service = DatabaseService(
       DatabaseConfig(
         ".",
@@ -75,6 +79,8 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
+
+      #
       service.config      = DatabaseConfig(
         ".",
         "Bono",
@@ -100,6 +106,8 @@ class TestDatabaseService(unittest.TestCase):
   @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_collection(self, connect) -> None:
     """Passes the entire collection as one ODBC parameter."""
+
+    #
     service = DatabaseService(
       DatabaseConfig(
         ".",
@@ -121,6 +129,8 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
+
+      #
       service.config      = DatabaseConfig(
         ".",
         "Bono",
@@ -143,6 +153,8 @@ class TestDatabaseService(unittest.TestCase):
   @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_execute_validation_failure(self, connect) -> None:
     """Rolls back when result validation fails."""
+
+    #
     service = DatabaseService(
       DatabaseConfig(
         ".",
@@ -168,6 +180,8 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
+
+      #
       service.config      = DatabaseConfig(
         ".",
         "Bono",
@@ -195,6 +209,8 @@ class TestDatabaseService(unittest.TestCase):
   @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_execute_many_transaction(self, connect) -> None:
     """Commits successful batches and rolls back failed batches."""
+
+    #
     service = DatabaseService(
       DatabaseConfig(
         ".",
@@ -212,6 +228,8 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
+
+      #
       service.config      = DatabaseConfig(
         ".",
         "Bono",
@@ -242,6 +260,8 @@ class TestDatabaseService(unittest.TestCase):
   @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_commit_failure(self, connect) -> None:
     """Attempts rollback when commit fails."""
+
+    #
     service = DatabaseService(
       DatabaseConfig(
         ".",
@@ -262,6 +282,8 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
+
+      #
       service.config      = DatabaseConfig(
         ".",
         "Bono",
@@ -287,6 +309,8 @@ class TestDatabaseService(unittest.TestCase):
   @patch("infrastructure.services.databaseService.pyodbc.connect")
   def test_invalid_procedure(self, connect) -> None:
     """Rejects arbitrary strings and paths before executing SQL."""
+
+    #
     service = DatabaseService(
       DatabaseConfig(
         ".",
@@ -320,6 +344,8 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with TemporaryDirectory() as directory:
+
+      #
       config  = DatabaseConfig(
         ".",
         "Bono",
@@ -338,6 +364,8 @@ class TestDatabaseService(unittest.TestCase):
   #
   def test_missing_scripts_path(self) -> None:
     """Rejects an unconfigured scripts directory."""
+
+    #
     service = DatabaseService(
       DatabaseConfig(
         ".",
@@ -366,6 +394,8 @@ class TestDatabaseService(unittest.TestCase):
   #
   def test_raw_table_list_rejected(self) -> None:
     """Rejects untyped lists at the database boundary."""
+
+    #
     service = DatabaseService(
       DatabaseConfig(
         ".",
