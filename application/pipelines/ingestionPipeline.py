@@ -7,29 +7,33 @@ import logging
 from time import perf_counter
 
 # Domain
-from domain.configuration.storageConfig import StorageConfig
+from domain.configuration.appConfig import AppConfig
 
 # Application
 from application.abc.baseIngestionStep import BaseIngestionStep
 
 # Infrastructure
 from infrastructure.steps.Ingestion.discoverStints import DiscoverStints
+from infrastructure.steps.Ingestion.readRaw import ReadRaw
+from infrastructure.steps.Ingestion.persistRaw import PersistRaw
 
 
 class IngestionPipeline:
   """Coordinates the ordered ingestion steps."""
 
   #
-  def __init__(self, config: StorageConfig) -> None:
+  def __init__(self, config: AppConfig) -> None:
     """Initializes the pipeline and its processing steps.
 
     Args:
-      config: Raw source storage configuration.
+      config: Root application configuration.
     """
     self.logger = logging.getLogger("Bono")
 
     self.steps: list[BaseIngestionStep] = [
-      DiscoverStints(config)
+      DiscoverStints(config.storage),
+      ReadRaw(config.storage),
+      PersistRaw(config.database)
     ]
 
   #

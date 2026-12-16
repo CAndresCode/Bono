@@ -7,6 +7,8 @@ import json
 import logging.config
 from pathlib import Path
 
+from domain.configuration.appConfig import AppConfig
+from domain.configuration.databaseConfig import DatabaseConfig
 from domain.configuration.storageConfig import StorageConfig
 
 
@@ -14,14 +16,14 @@ class ConfigLoader:
   """Loads application settings from the configured JSON file."""
 
   #
-  def Load(self, path: Path) -> StorageConfig:
+  def Load(self, path: Path) -> AppConfig:
     """Loads storage settings and configures logging.
 
     Args:
       path: Application configuration file.
 
     Returns:
-      Storage settings.
+      Application settings.
     """
 
     #
@@ -36,4 +38,4 @@ class ConfigLoader:
         Path(handler["filename"]).parent.mkdir(parents=True, exist_ok=True)
 
     logging.config.dictConfig(config["logging"])
-    return StorageConfig(**config["storage"])
+    return AppConfig(StorageConfig(**config["storage"]), DatabaseConfig(**config["database"]))

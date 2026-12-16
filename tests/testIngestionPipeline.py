@@ -11,6 +11,10 @@ from unittest.mock import Mock
 from application.abc.baseIngestionStep import BaseIngestionStep
 from application.pipelines.ingestionPipeline import IngestionPipeline
 from domain.configuration.storageConfig import StorageConfig
+from domain.configuration.appConfig import AppConfig
+from domain.configuration.databaseConfig import DatabaseConfig
+from infrastructure.steps.Ingestion.readRaw import ReadRaw
+from infrastructure.steps.Ingestion.persistRaw import PersistRaw
 from infrastructure.steps.Ingestion.discoverStints import DiscoverStints
 
 
@@ -24,16 +28,18 @@ class TestIngestionPipeline(unittest.TestCase):
     #
     with TemporaryDirectory() as directory:
       (Path(directory) / "01").mkdir()
-      pipeline = IngestionPipeline(StorageConfig(directory))
-      self.assertEqual(len(pipeline.steps), 1)
+      pipeline = IngestionPipeline(AppConfig(StorageConfig(directory), DatabaseConfig(".", "Bono", 120)))
+      self.assertEqual(len(pipeline.steps), 3)
       self.assertIsInstance(pipeline.steps[0], DiscoverStints)
       self.assertIsInstance(pipeline.steps[0], BaseIngestionStep)
-      self.assertEqual(pipeline.Execute()[0].stintId, "01")
+      self.assertIsInstance(pipeline.steps[1], ReadRaw)
+      self.assertIsInstance(pipeline.steps[2], PersistRaw)
+      self.assertEqual(pipeline.steps[0].Process(None)[0].stintId, "01")
 
   #
   def test_sequential_execution(self) -> None:
     """Passes each step result to the next step."""
-    pipeline = IngestionPipeline(StorageConfig("."))
+    pipeline = IngestionPipeline(AppConfig(StorageConfig("."), DatabaseConfig(".", "Bono", 120)))
     first    = Mock(spec=BaseIngestionStep)
     second   = Mock(spec=BaseIngestionStep)
     first.Process.return_value  = ("sample",)
@@ -46,7 +52,7 @@ class TestIngestionPipeline(unittest.TestCase):
   #
   def test_short_circuit(self) -> None:
     """Stops execution when a step returns None."""
-    pipeline = IngestionPipeline(StorageConfig("."))
+    pipeline = IngestionPipeline(AppConfig(StorageConfig("."), DatabaseConfig(".", "Bono", 120)))
     first    = Mock(spec=BaseIngestionStep)
     second   = Mock(spec=BaseIngestionStep)
     first.Process.return_value = None

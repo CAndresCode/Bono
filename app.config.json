@@ -1,6 +1,8 @@
 {
   "storage": {
-    "rawDataPath": "C:/Data/RawData"
+    "rawDataPath": "C:/Data/RawData",
+    "batchSize": 500,
+    "sampleSize": 20700
   },
   "logging": {
     "version": 1,
@@ -31,5 +33,10 @@
         "daily"
       ]
     }
+  },
+  "database": {
+    "server": ".",
+    "database": "Bono",
+    "timeoutSeconds": 120
   }
 }

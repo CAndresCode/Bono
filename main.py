@@ -12,13 +12,13 @@ from infrastructure.configuration.configLoader import ConfigLoader
 
 #
 def ExecuteBono() -> int:
-  """Executes read-only stint discovery and returns an exit code."""
+  """Executes raw ingestion and returns an exit code."""
 
   #
   try:
     config = ConfigLoader().Load(Path(__file__).resolve().parent / "app.config.json")
     IngestionPipeline(config).Execute()
-  except (OSError, ValueError, TypeError, KeyError):
+  except Exception:
     logging.getLogger("Bono").exception("Bono execution failed")
     return 1
 
