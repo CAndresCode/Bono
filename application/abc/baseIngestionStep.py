@@ -15,9 +15,9 @@ class BaseIngestionStep(ABC):
     """Processes the preceding step output.
 
     Args:
-      data: Output of the preceding step, or None for the first step.
+      data (object): Output of the preceding step, or None for the first step.
 
     Returns:
-      Output for the next step, or None to stop processing.
+      object: Output for the next step, or None to stop processing.
     """
     pass

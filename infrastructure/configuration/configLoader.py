@@ -20,10 +20,14 @@ class ConfigLoader:
     """Loads storage settings and configures logging.
 
     Args:
-      path: Application configuration file.
+      path (Path): Application configuration file.
 
     Returns:
-      Application settings.
+      AppConfig: Application settings.
+
+    Raises:
+      OSError: If the configuration file cannot be read.
+      ValueError: If the configuration or logging settings are invalid.
     """
 
     #

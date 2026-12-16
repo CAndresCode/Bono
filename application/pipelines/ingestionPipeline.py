@@ -26,7 +26,7 @@ class IngestionPipeline:
     """Initializes the pipeline and its processing steps.
 
     Args:
-      config: Root application configuration.
+      config (AppConfig): Root application configuration.
     """
     self.logger = logging.getLogger("Bono")
 
@@ -41,7 +41,7 @@ class IngestionPipeline:
     """Executes steps sequentially and returns the final result.
 
     Returns:
-      Output of the last executed step, or None if processing stops.
+      object: Output of the last executed step, or None if processing stops.
     """
 
     #
@@ -60,11 +60,11 @@ class IngestionPipeline:
     """Executes a step and records its duration.
 
     Args:
-      step: Processing step to execute.
-      data: Output of the preceding step.
+      step (BaseIngestionStep): Processing step to execute.
+      data (object): Output of the preceding step.
 
     Returns:
-      Output of the current step.
+      object: Output of the current step.
     """
     stepName = type(step).__name__
     self.logger.info("%s start", stepName)

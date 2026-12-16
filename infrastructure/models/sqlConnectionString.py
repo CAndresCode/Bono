@@ -16,12 +16,23 @@ class SqlConnectionString:
 
   #
   def Escape(self, value: str) -> str:
-    """Escapes an ODBC attribute value."""
+    """Escapes an ODBC attribute value.
+
+    Args:
+      value (str): Unescaped connection attribute value.
+
+    Returns:
+      str: Braced and escaped ODBC attribute value.
+    """
     return "{" + value.replace("}", "}}") + "}"
 
   #
   def Build(self) -> str:
-    """Serializes the configured attributes at the ODBC boundary."""
+    """Serializes the configured attributes at the ODBC boundary.
+
+    Returns:
+      str: ODBC connection string.
+    """
     return (
       f"DRIVER={self.Escape(self.config.driver)};"
       f"SERVER={self.Escape(self.config.server)};"

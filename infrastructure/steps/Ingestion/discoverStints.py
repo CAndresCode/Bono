@@ -17,7 +17,11 @@ class DiscoverStints(BaseIngestionStep):
 
   #
   def __init__(self, config: StorageConfig) -> None:
-    """Initializes the source location."""
+    """Initializes the source location.
+
+    Args:
+      config (StorageConfig): Raw source storage configuration.
+    """
     self.path = Path(config.rawDataPath)
 
   #
@@ -25,10 +29,10 @@ class DiscoverStints(BaseIngestionStep):
     """Returns numbered directories in numerical order.
 
     Args:
-      data: Unused input from the preceding step.
+      data (object): Unused input from the preceding step.
 
     Returns:
-      Discovered stint candidates, including potentially active stints.
+      tuple[StintSource, ...]: Discovered stint candidates, including potentially active stints.
 
     Raises:
       OSError: If the source cannot be accessed.

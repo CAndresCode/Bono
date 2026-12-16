@@ -12,7 +12,11 @@ from infrastructure.configuration.configLoader import ConfigLoader
 
 #
 def ExecuteBono() -> int:
-  """Executes raw ingestion and returns an exit code."""
+  """Executes raw ingestion.
+
+  Returns:
+    int: Zero on success, or one if execution fails.
+  """
 
   #
   try:

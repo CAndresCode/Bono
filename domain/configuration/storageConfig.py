@@ -16,7 +16,11 @@ class StorageConfig:
 
   #
   def __post_init__(self) -> None:
-    """Validates the configured batch and sample sizes."""
+    """Validates the configured batch and sample sizes.
+
+    Raises:
+      ValueError: If the configured batch or sample size is not positive.
+    """
 
     #
     if self.batchSize <= 0 or self.sampleSize <= 0:

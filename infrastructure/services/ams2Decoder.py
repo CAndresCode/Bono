@@ -20,7 +20,19 @@ class Ams2Decoder:
 
   #
   def Decode(self, payload: bytes, sampleIndex: int, fileName: str) -> tuple[RawSample, tuple[RawWheel, ...], tuple[RawParticipant, ...], tuple[RawValueException, ...]]:
-    """Decodes one complete source capture."""
+    """Decodes one complete source capture.
+
+    Args:
+      payload (bytes): Original Shared Memory V14 sample.
+      sampleIndex (int): Source sample number.
+      fileName (str): Original source file name.
+
+    Returns:
+      tuple[RawSample, tuple[RawWheel, ...], tuple[RawParticipant, ...], tuple[RawValueException, ...]]: Sample, wheel, participant and exceptional value records.
+
+    Raises:
+      ValueError: If the binary layout or a field type is unsupported.
+    """
 
     #
     layout = Ams2SharedMemoryV14
@@ -35,7 +47,22 @@ class Ams2Decoder:
 
   #
   def ReadFields(self, payload: bytes, fields: tuple[Ams2Field, ...], sampleIndex: int, scope: int, slot: int, exceptions: list[RawValueException]) -> tuple[object, ...]:
-    """Reads fields and preserves special float and boolean representations."""
+    """Reads fields and preserves special float and boolean representations.
+
+    Args:
+      payload (bytes): Original source sample.
+      fields (tuple[Ams2Field, ...]): Field descriptors for the current record.
+      sampleIndex (int): Source sample number.
+      scope (int): Record scope for exceptional values.
+      slot (int): Record slot within the source array.
+      exceptions (list[RawValueException]): Collection receiving exceptional field representations.
+
+    Returns:
+      tuple[object, ...]: Decoded values in descriptor order.
+
+    Raises:
+      ValueError: If a field type is unsupported.
+    """
 
     #
     values: list[object] = []

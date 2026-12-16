@@ -19,14 +19,28 @@ class PersistRaw(BaseIngestionStep):
 
   #
   def __init__(self, config: DatabaseConfig) -> None:
-    """Initializes the reusable SQL service."""
+    """Initializes the reusable database service.
+
+    Args:
+      config (DatabaseConfig): Database connection settings.
+    """
     self.databaseService   = DatabaseService(config)
     self.scriptsPath = Path(__file__).resolve().parents[3] / "sql" / "execution"
     self.logger      = logging.getLogger("Bono")
 
   #
   def Process(self, data: object) -> int:
-    """Persists and verifies each batch in one transaction."""
+    """Persists and verifies each batch in one transaction.
+
+    Args:
+      data (object): Iterator of decoded raw batches.
+
+    Returns:
+      int: Number of newly inserted samples.
+
+    Raises:
+      TypeError: If the input is not a raw batch iterator.
+    """
 
     #
     if not isinstance(data, Iterator):
@@ -53,7 +67,17 @@ class PersistRaw(BaseIngestionStep):
 
   #
   def Persist(self, batch: RawBatch) -> int:
-    """Passes typed collections and commits only after SQL verification."""
+    """Passes typed collections and commits only after SQL verification.
+
+    Args:
+      batch (RawBatch): Decoded sample, wheel, participant and exception collections.
+
+    Returns:
+      int: Number of newly inserted samples.
+
+    Raises:
+      ValueError: If the stored procedure returns an invalid verification result.
+    """
 
     #
     try:

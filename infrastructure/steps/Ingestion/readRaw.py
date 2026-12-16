@@ -21,13 +21,27 @@ class ReadRaw(BaseIngestionStep):
 
   #
   def __init__(self, config: StorageConfig) -> None:
-    """Receives source settings."""
+    """Initializes the raw reader and decoder.
+
+    Args:
+      config (StorageConfig): Source path and batch settings.
+    """
     self.config  = config
     self.decoder = Ams2Decoder()
 
   #
   def Process(self, data: object) -> Iterator[RawBatch]:
-    """Returns a lazy iterator of relational batches."""
+    """Returns a lazy iterator of relational batches.
+
+    Args:
+      data (object): Tuple of discovered stint sources.
+
+    Returns:
+      Iterator[RawBatch]: Iterator yielding decoded relational batches.
+
+    Raises:
+      TypeError: If the input is not a tuple of stint sources.
+    """
 
     #
     if not isinstance(data, tuple) or not all(isinstance(stint, StintSource) for stint in data):
@@ -37,7 +51,18 @@ class ReadRaw(BaseIngestionStep):
 
   #
   def ReadBatches(self, stints: tuple[StintSource, ...]) -> Iterator[RawBatch]:
-    """Decodes files in numeric order without changing them."""
+    """Decodes files in numeric order without changing them.
+
+    Args:
+      stints (tuple[StintSource, ...]): Source stints to process.
+
+    Yields:
+      RawBatch: Bounded collection of decoded records for one stint.
+
+    Raises:
+      OSError: If a source file cannot be accessed.
+      ValueError: If a source file changes, is incomplete or uses an unsupported layout.
+    """
 
     #
     for stint in stints:

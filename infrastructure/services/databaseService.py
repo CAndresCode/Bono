@@ -17,13 +17,21 @@ class DatabaseService:
 
   #
   def __init__(self, config: DatabaseConfig) -> None:
-    """Receives the database connection configuration."""
+    """Initializes the database service.
+
+    Args:
+      config (DatabaseConfig): Database connection settings.
+    """
     self.config      = config
     self.connection: pyodbc.Connection | None = None
 
   #
   def Connect(self) -> None:
-    """Opens a connection using integrated Windows authentication."""
+    """Opens a connection using integrated Windows authentication.
+
+    Raises:
+      pyodbc.Error: If the connection cannot be opened or configured.
+    """
 
     #
     if self.connection is not None:
@@ -42,7 +50,11 @@ class DatabaseService:
 
   #
   def Disconnect(self) -> None:
-    """Closes the current connection without committing pending work."""
+    """Closes the current connection without committing pending work.
+
+    Raises:
+      pyodbc.Error: If closing the connection fails.
+    """
 
     #
     if self.connection is not None:
@@ -52,7 +64,14 @@ class DatabaseService:
 
   #
   def GetConnection(self) -> pyodbc.Connection:
-    """Returns the active connection or reports an invalid lifecycle."""
+    """Returns the active database connection.
+
+    Returns:
+      pyodbc.Connection: Active database connection.
+
+    Raises:
+      RuntimeError: If the service is not connected.
+    """
 
     #
     if self.connection is None:
@@ -65,11 +84,16 @@ class DatabaseService:
     """Executes a parameterized SQL script and returns its result rows.
 
     Args:
-      scriptPath: Path to an execution script.
-      parameters: Bound ODBC parameter values.
+      scriptPath (Path): Path to the SQL execution script.
+      parameters (Sequence[object]): Bound ODBC parameter values.
 
     Returns:
-      Rows from the first tabular result, or an empty tuple.
+      tuple[tuple[object, ...], ...]: Rows from the first tabular result, or an empty tuple.
+
+    Raises:
+      OSError: If the SQL script cannot be read.
+      RuntimeError: If the service is not connected.
+      pyodbc.Error: If database execution or result retrieval fails.
     """
     sql    = scriptPath.read_text(encoding="utf-8")
     cursor = self.GetConnection().cursor()
@@ -89,7 +113,17 @@ class DatabaseService:
 
   #
   def ExecuteMany(self, scriptPath: Path, parameters: Sequence[Sequence[object]]) -> None:
-    """Executes a parameterized script for multiple parameter sets."""
+    """Executes a parameterized SQL script for multiple parameter sets.
+
+    Args:
+      scriptPath (Path): Path to the SQL execution script.
+      parameters (Sequence[Sequence[object]]): Parameter sets to execute.
+
+    Raises:
+      OSError: If the SQL script cannot be read.
+      RuntimeError: If the service is not connected.
+      pyodbc.Error: If database execution fails.
+    """
     sql    = scriptPath.read_text(encoding="utf-8")
     cursor = self.GetConnection().cursor()
 
@@ -101,10 +135,20 @@ class DatabaseService:
 
   #
   def Commit(self) -> None:
-    """Commits the active transaction."""
+    """Commits the active transaction.
+
+    Raises:
+      RuntimeError: If the service is not connected.
+      pyodbc.Error: If the transaction cannot be committed.
+    """
     self.GetConnection().commit()
 
   #
   def Rollback(self) -> None:
-    """Rolls back the active transaction."""
+    """Rolls back the active transaction.
+
+    Raises:
+      RuntimeError: If the service is not connected.
+      pyodbc.Error: If the transaction cannot be rolled back.
+    """
     self.GetConnection().rollback()
