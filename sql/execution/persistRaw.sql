@@ -1,1 +1,1 @@
-EXEC dbo.PersistRaw;
+{CALL dbo.PersistRaw (?)}

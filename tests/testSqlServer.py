@@ -50,3 +50,23 @@ class TestSqlServer(unittest.TestCase):
     cursor.execute.assert_called_once_with("EXEC dbo.Example ?", b"abc")
     cursor.close.assert_called_once()
     service.Disconnect()
+
+  #
+  @patch("infrastructure.services.sqlServer.pyodbc.connect")
+  def test_collection(self, connect) -> None:
+    """Passes the entire collection as one ODBC parameter."""
+    service = SqlServer(DatabaseConfig(".", "Bono", 120))
+    service.Connect()
+    cursor = connect.return_value.cursor.return_value
+    cursor.description = (("insertedCount",),)
+    cursor.fetchall.return_value = [(1,)]
+    samples = ["RawSampleCollection", "dbo", ("root/01", 1, "01", "001.bin", b"abc")]
+
+    #
+    with TemporaryDirectory() as directory:
+      script = Path(directory) / "execute.sql"
+      script.write_text("{CALL dbo.PersistRaw (?)}", encoding="utf-8")
+      self.assertEqual(service.Execute(script, (samples,)), ((1,),))
+
+    cursor.execute.assert_called_once_with("{CALL dbo.PersistRaw (?)}", samples)
+    service.Disconnect()

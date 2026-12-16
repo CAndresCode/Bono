@@ -1,12 +1,13 @@
 -- Run in the Bono database after creating the schema.
 CREATE OR ALTER PROCEDURE dbo.PersistRaw
+  @samples dbo.RawSampleCollection READONLY
 AS
 BEGIN
   SET NOCOUNT ON;
   SET XACT_ABORT ON;
 
   IF EXISTS (
-    SELECT 1 FROM #RawBatch b
+    SELECT 1 FROM @samples b
     JOIN dbo.RawSample r WITH (UPDLOCK, HOLDLOCK)
       ON r.stintPath = b.stintPath AND r.sampleIndex = b.sampleIndex
     WHERE DATALENGTH(r.payload) <> DATALENGTH(b.payload)
@@ -16,7 +17,7 @@ BEGIN
 
   INSERT dbo.RawSample (stintPath, sampleIndex, stintId, fileName, payload)
   SELECT b.stintPath, b.sampleIndex, b.stintId, b.fileName, b.payload
-  FROM #RawBatch b
+  FROM @samples b
   WHERE NOT EXISTS (
     SELECT 1 FROM dbo.RawSample r WITH (UPDLOCK, HOLDLOCK)
     WHERE r.stintPath = b.stintPath AND r.sampleIndex = b.sampleIndex

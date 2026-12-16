@@ -20,13 +20,15 @@ class TestPersistRaw(unittest.TestCase):
     step   = PersistRaw(DatabaseConfig(".", "Bono", 120))
     sample = RawSample("01", "root/01", 1, "001.bin", b"\x00\xff")
     step.sqlServer = Mock()
-    step.sqlServer.Execute.side_effect = [(), ((1,),), (), ((0,),)]
+    step.sqlServer.Execute.side_effect = [((1,),), ((0,),)]
     self.assertEqual(step.Process(iter([(sample,), (sample,)])), 1)
     self.assertEqual(step.sqlServer.Commit.call_count, 2)
-    step.sqlServer.ExecuteMany.assert_called_with(
-      step.scriptsPath / "stageRawSample.sql",
-      [("root/01", 1, "01", "001.bin", b"\x00\xff")]
+    step.sqlServer.Execute.assert_called_with(
+      step.scriptsPath / "persistRaw.sql",
+      (["RawSampleCollection", "dbo", ("root/01", 1, "01", "001.bin", b"\x00\xff")],)
     )
+    self.assertEqual(step.sqlServer.Execute.call_count, 2)
+    step.sqlServer.ExecuteMany.assert_not_called()
     step.sqlServer.Disconnect.assert_called_once()
 
   #

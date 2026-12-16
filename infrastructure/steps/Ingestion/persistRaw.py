@@ -60,12 +60,12 @@ class PersistRaw(BaseIngestionStep):
 
     #
     try:
-      self.sqlServer.Execute(self.scriptsPath / "prepareRawBatch.sql")
-      self.sqlServer.ExecuteMany(
-        self.scriptsPath / "stageRawSample.sql",
-        [(sample.stintPath, sample.sampleIndex, sample.stintId, sample.fileName, sample.payload) for sample in batch]
-      )
-      rows = self.sqlServer.Execute(self.scriptsPath / "persistRaw.sql")
+      samples = [
+        "RawSampleCollection",
+        "dbo",
+        *((sample.stintPath, sample.sampleIndex, sample.stintId, sample.fileName, sample.payload) for sample in batch)
+      ]
+      rows    = self.sqlServer.Execute(self.scriptsPath / "persistRaw.sql", (samples,))
 
       #
       if len(rows) != 1 or len(rows[0]) != 1:
