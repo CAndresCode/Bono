@@ -22,7 +22,12 @@ class TestSqlServer(unittest.TestCase):
     service = SqlServer(DatabaseConfig(".", "Bono", 120))
     service.Connect()
     service.Connect()
-    connect.assert_called_once()
+    connect.assert_called_once_with(
+      "DRIVER={ODBC Driver 18 for SQL Server};SERVER={.};DATABASE={Bono};"
+      "Trusted_Connection={yes};Encrypt={yes};TrustServerCertificate={no}",
+      autocommit=False,
+      timeout=120
+    )
     service.Commit()
     service.Rollback()
     connect.return_value.commit.assert_called_once()

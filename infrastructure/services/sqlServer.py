@@ -9,6 +9,7 @@ from collections.abc import Sequence
 import pyodbc
 
 from domain.configuration.databaseConfig import DatabaseConfig
+from infrastructure.models.sqlConnectionString import SqlConnectionString
 
 
 class SqlServer:
@@ -29,19 +30,10 @@ class SqlServer:
       return
 
     #
-    config = self.config
-    values = (
-      ("DRIVER", config.driver),
-      ("SERVER", config.server),
-      ("DATABASE", config.database),
-      ("Trusted_Connection", "yes"),
-      ("Encrypt", "yes" if config.encrypt else "no"),
-      ("TrustServerCertificate", "yes" if config.trustServerCertificate else "no")
-    )
-    connectionString = ";".join(key + "={" + value.replace("}", "}}") + "}" for key, value in values)
-    connection       = pyodbc.connect(connectionString, autocommit=False, timeout=config.timeoutSeconds)
+    connectionString  = SqlConnectionString(self.config).Build()
+    connection        = pyodbc.connect(connectionString, autocommit=False, timeout=self.config.timeoutSeconds)
     try:
-      connection.timeout = config.timeoutSeconds
+      connection.timeout = self.config.timeoutSeconds
     except Exception:
       connection.close()
       raise
