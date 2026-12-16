@@ -10,6 +10,9 @@ from dataclasses import dataclass
 class DatabaseConfig:
   """Defines a Windows-authenticated SQL Server destination."""
 
-  server:          str
-  database:        str
-  timeoutSeconds:  int
+  server:                  str
+  database:                str
+  timeoutSeconds:          int
+  driver:                  str = "ODBC Driver 18 for SQL Server"
+  encrypt:                 bool = True
+  trustServerCertificate:  bool = False

@@ -37,6 +37,9 @@
   "database": {
     "server": ".",
     "database": "Bono",
-    "timeoutSeconds": 120
+    "timeoutSeconds": 120,
+    "driver": "ODBC Driver 18 for SQL Server",
+    "encrypt": true,
+    "trustServerCertificate": false
   }
 }
