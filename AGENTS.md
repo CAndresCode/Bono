@@ -92,7 +92,7 @@ Pattern: `<PREFIX>_<MOD>_<TYPE>_<PluralEntity>[_<Qualifier>]`
 - Stored procedures must propagate errors and must not independently commit a transaction owned by DatabaseService. Keep SQL statements in dedicated SQL files.
 
 ## Configuration and logging
-- Database provisioning and deployment DDL (database, tables, table types, functions, stored procedure definitions and migrations) are managed outside this application repository. Retain only runtime SQL execution scripts under sql/execution, registered in StoredProcedure. Never create, alter or drop database objects from the application. Physical schema and type names remain structural contracts.
+- Database provisioning and deployment DDL (database, tables, table types, functions, stored procedure definitions and migrations) are managed outside this application repository. Retain only runtime SQL execution scripts under sql, registered in StoredProcedure. Never create, alter or drop database objects from the application. Physical schema and type names remain structural contracts.
 - All operating settings are required in app.config.json; do not duplicate them with silent defaults in configuration models. Keep protocol sizes, offsets, physical SQL identifiers and mandatory transaction behavior in their owning components. Use enums for binary field types, record scopes and process exit codes.
 - Configure application diagnostics logger names and message templates through the diagnostics node; use dictConfig for logging levels, handlers and formatting. Bootstrap errors before configuration is loaded may use a fixed diagnostic message.
 - app.config.json is the single configuration source for Python and NexusLauncher.ps1.
