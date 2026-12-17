@@ -145,10 +145,10 @@ class TestDatabaseService(unittest.TestCase):
       )
       service.scriptsPath = Path(service.config.scriptsPath)
       script = service.scriptsPath / StoredProcedure.persistRaw.value
-      script.write_text("{CALL dbo.PersistRaw (?)}", encoding="utf-8")
+      script.write_text("{CALL dbo.SPB_ING_MV_RawSamples (?)}", encoding="utf-8")
       self.assertEqual(service.Execute(StoredProcedure.persistRaw, (samples,)), ((1,),))
 
-    cursor.execute.assert_called_once_with("{CALL dbo.PersistRaw (?)}", ["RawBinaryCollection", "dbo"])
+    cursor.execute.assert_called_once_with("{CALL dbo.SPB_ING_MV_RawSamples (?)}", ["TT_ING_MV_RawSamples", "dbo"])
     service.Disconnect()
 
   #
@@ -360,8 +360,8 @@ class TestDatabaseService(unittest.TestCase):
       )
       service = DatabaseService(config)
       script  = Path(directory) / StoredProcedure.persistRaw.value
-      script.write_text("EXEC dbo.PersistRaw", encoding="utf-8")
-      self.assertEqual(service.LoadScript(StoredProcedure.persistRaw), "EXEC dbo.PersistRaw")
+      script.write_text("EXEC dbo.SPB_ING_MV_RawSamples", encoding="utf-8")
+      self.assertEqual(service.LoadScript(StoredProcedure.persistRaw), "EXEC dbo.SPB_ING_MV_RawSamples")
 
   #
   def test_missing_scripts_path(self) -> None:
@@ -413,4 +413,4 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with self.assertRaises(TypeError):
-      service.SerializeParameter(["RawBinaryCollection", "dbo"])
+      service.SerializeParameter(["TT_ING_MV_RawSamples", "dbo"])

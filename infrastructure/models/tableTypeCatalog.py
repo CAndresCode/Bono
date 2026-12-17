@@ -21,7 +21,7 @@ class TableTypeCatalog:
   rawSample: Final[TableTypeDefinition[RawSample]] = TableTypeDefinition(
     TableType.rawSample,
     schema,
-    "RawBinaryCollection",
+    "TT_ING_MV_RawSamples",
     RawSample
   )
 

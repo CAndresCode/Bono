@@ -1,7 +1,7 @@
 # NexusRaw development standards
 
 ## Architecture and scope
-- Bono ingestion archives each source BIN byte-for-byte as one row in dbo.RawSample. Do not decode, split or normalize its payload during ingestion. Persist size and SHA-256, verify stored bytes transactionally and never delete source files automatically. Analytical decoding belongs to a later stage.
+- Bono ingestion archives each source BIN byte-for-byte as one row in dbo.ING_MV_RawSamples. Do not decode, split or normalize its payload during ingestion. Persist size and SHA-256, verify stored bytes transactionally and never delete source files automatically. Analytical decoding belongs to a later stage.
 - Target Python 3.12.10 on Windows. Follow Clean Architecture and SOLID.
 - Refactor incrementally; preserve existing behavior unless explicitly approved. Formatting-only retroactive passes must preserve the existing architecture, component responsibilities, pipeline construction, public contracts (except approved naming conventions), and execution order. Report architectural or functional violations separately; do not correct them without explicit approval.
 - Discuss architectural decisions before implementation. Do not introduce unnecessary abstractions or dependencies.
@@ -35,6 +35,52 @@
 - Dictionaries are permitted for typed indexed collections, serialization, deserialization and external interfaces that explicitly require them. Convert external representations to typed models at the boundary when internal code needs their fixed fields.
 - Every class, model, enum and data structure must comply with Clean Architecture and SOLID. Each component belongs to the layer responsible for its concept; dependencies point toward inner layers.
 - Prefer dataclasses for data-oriented models and conventional classes for behavior-oriented components. Avoid unnecessary models, abstractions, intermediate layers and duplicated representations.
+
+## Database Naming Conventions (SQL Server)
+
+All database objects MUST reside in the `dbo` schema and follow these strict naming conventions:
+* **All prefixes** (`<MOD>`, `<TYPE>`, stored procedure action prefixes, constraint/index prefixes) MUST be in **UPPERCASE**.
+* **Entity/table names** MUST be in **`PascalCase`** and always in **plural** (e.g., `VENT_MA_OlaKeAse`, `SAL_MA_Customers`).
+
+### 1. Tables
+Pattern: `<MOD>_<TYPE>_<PluralEntity>`
+
+* **Module (`<MOD>`):** 3–4 letter **UPPERCASE** code representing the application module (e.g., `GEN`, `SEC`, `VENT`, `SAL`, `INV`, `PUR`, `FIN`, `HRR`).
+* **Table Type (`<TYPE>`):** 2-letter **UPPERCASE** prefix:
+  * `MA` — Master Data (core business entities; e.g., `VENT_MA_Clientes`, `VENT_MA_OlaKeAse`).
+  * `PM` — Parametric / Reference Data (catalogs, lookups, configurations; e.g., `GEN_PM_Monedas`, `VENT_PM_EstadosPedido`).
+  * `MV` — Movement / Transactional Data (events over time; e.g., `VENT_MV_Pedidos`, `VENT_MV_PedidoDetalles`).
+  * `LG` — Logs / Audit Data (history, bitácoras, error logs; e.g., `SEC_LG_IntentosLogin`).
+  * `ST` — Staging / Temporary Data (ETL, imports, batch processing; e.g., `INV_ST_ImportacionStock`).
+
+### 2. Stored Procedures
+Do NOT use `sp_` or `usp_`. Use **UPPERCASE** action-specific prefixes followed by the target table or process name (`PascalCase` for the entity/qualifier):
+
+Pattern: `<PREFIX>_<MOD>_<TYPE>_<PluralEntity>[_<Qualifier>]`
+
+* `SPI_` — **Insert** (create a new record; e.g., `SPI_VENT_MA_Clientes`).
+* `SPU_` — **Update** (modify an existing record; e.g., `SPU_VENT_MA_Clientes`).
+* `SPD_` — **Delete** (physical or logical delete; append `_Soft` if both exist; e.g., `SPD_VENT_MV_Pedidos`).
+* `SPG_` — **Get / Select** (read operations; add `PascalCase` qualifier such as `_ById`, `_List`, `_Search`; e.g., `SPG_VENT_MA_Clientes_ById`).
+* `SPM_` — **Merge / Upsert** (insert if not exists, otherwise update; e.g., `SPM_VENT_MA_Clientes`).
+* `SPB_` — **Bulk / Batch** (mass inserts, ETL, sync from `ST_` tables; e.g., `SPB_INV_ST_ImportacionStock`).
+* `SPR_` — **Report** (reporting, BI, heavy read-only queries; e.g., `SPR_VENT_VentasMensuales`).
+* `SPE_` — **Execute / Process** (multi-table business workflows; e.g., `SPE_VENT_Pedido_Checkout`).
+
+### 3. Constraints, Indexes & Keys
+* **Primary Key:** `PK_<TableName>` (e.g., `PK_VENT_MA_Clientes`).
+* **Foreign Key:** `FK_<ChildTable>_<ParentTable>_<ColumnName>` (e.g., `FK_VENT_MV_Pedidos_VENT_MA_Clientes_ClienteId`).
+* **Non-Clustered Index:** `IX_<TableName>_<ColumnNames>` (e.g., `IX_VENT_MV_Pedidos_FechaPedido`).
+* **Unique Constraint:** `UQ_<TableName>_<ColumnNames>` (e.g., `UQ_VENT_MA_Clientes_Email`).
+* **Check Constraint:** `CK_<TableName>_<Rule>` (e.g., `CK_VENT_MV_Pedidos_TotalPositivo`).
+* **Default Constraint:** `DF_<TableName>_<ColumnName>` (e.g., `DF_VENT_MV_Pedidos_Activo`).
+
+### 4. Bono ingestion contract
+* Use module code `ING` for ingestion and `MV` for durable archived samples (not temporary staging).
+* The binary archive table is `dbo.ING_MV_RawSamples`; the batch procedure is `dbo.SPB_ING_MV_RawSamples`.
+* User-defined table types use `TT_<MOD>_<TYPE>_<PluralEntity>`; the binary TVP is `dbo.TT_ING_MV_RawSamples`. This supplements the conventions above for table types.
+* Python models and runtime script filenames retain Python naming conventions. Physical database identifiers are not configurable values.
+* Database DDL remains outside the application repository.
 
 ## Database transactions
 - Model procedure-specific arguments and results with typed dataclasses. Convert external positional result rows at the persistence boundary. Register table definitions only in TableTypeCatalog; DatabaseService must not enumerate telemetry-specific table types.
