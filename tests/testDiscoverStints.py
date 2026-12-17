@@ -7,9 +7,11 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+# Domain
 from domain.configuration.storageConfig import StorageConfig
-from infrastructure.steps.Ingestion.discoverStints import DiscoverStints
 
+# Infrastructure
+from infrastructure.steps.Ingestion.discoverStints import DiscoverStints
 
 class TestDiscoverStints(unittest.TestCase):
   """Tests source discovery without modifying Nexus data."""

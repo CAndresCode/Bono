@@ -6,10 +6,15 @@
 import logging
 from collections.abc import Iterator
 
-from application.abc.baseIngestionStep import BaseIngestionStep
+# Domain
 from domain.configuration.databaseConfig import DatabaseConfig
 from domain.configuration.diagnosticsConfig import DiagnosticsConfig
 from domain.models.rawBatch import RawBatch
+
+# Application
+from application.abc.baseIngestionStep import BaseIngestionStep
+
+# Infrastructure
 from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.services.databaseService import DatabaseService
 from infrastructure.models.tableParameter import TableParameter
@@ -17,7 +22,6 @@ from infrastructure.models.tableTypeCatalog import TableTypeCatalog
 from infrastructure.models.persistRawParameters import PersistRawParameters
 from infrastructure.models.persistRawResult import PersistRawResult
 from infrastructure.models.databaseParameterTypes import DatabaseRows
-
 
 class PersistRaw(BaseIngestionStep):
   """Passes complete collections to SQL Server."""

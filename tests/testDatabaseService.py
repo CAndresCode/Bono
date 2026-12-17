@@ -8,13 +8,15 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+# Domain
 from domain.configuration.databaseConfig import DatabaseConfig
 from domain.enums.databaseAuthentication import DatabaseAuthentication
+
+# Infrastructure
 from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.services.databaseService import DatabaseService
 from infrastructure.models.tableParameter import TableParameter
 from infrastructure.models.tableTypeCatalog import TableTypeCatalog
-
 
 class TestDatabaseService(unittest.TestCase):
   """Tests the service without a live database."""

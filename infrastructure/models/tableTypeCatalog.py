@@ -5,13 +5,15 @@
 #=======================================================================================================================
 from typing import Final
 
+# Domain
 from domain.models.rawSample import RawSample
 from domain.models.rawWheel import RawWheel
 from domain.models.rawParticipant import RawParticipant
 from domain.models.rawValueException import RawValueException
+
+# Infrastructure
 from infrastructure.enums.tableType import TableType
 from infrastructure.models.tableTypeDefinition import TableTypeDefinition
-
 
 class TableTypeCatalog:
   """Provides immutable definitions for the persistence contract."""

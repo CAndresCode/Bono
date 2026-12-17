@@ -5,12 +5,12 @@
 #=======================================================================================================================
 from pathlib import Path
 
+# Domain
 from domain.configuration.storageConfig import StorageConfig
 from domain.models.stintSource import StintSource
 
 # Application
 from application.abc.baseIngestionStep import BaseIngestionStep
-
 
 class DiscoverStints(BaseIngestionStep):
   """Discovers candidate stint directories, without inferring completion."""

@@ -8,10 +8,12 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+# Domain
 from domain.configuration.storageConfig import StorageConfig
 from domain.models.stintSource import StintSource
-from infrastructure.steps.Ingestion.readRaw import ReadRaw
 
+# Infrastructure
+from infrastructure.steps.Ingestion.readRaw import ReadRaw
 
 class TestReadRaw(unittest.TestCase):
   """Verifies decoded collections and source values."""

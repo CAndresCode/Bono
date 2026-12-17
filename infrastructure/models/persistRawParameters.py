@@ -5,12 +5,14 @@
 #=======================================================================================================================
 from dataclasses import dataclass
 
+# Domain
 from domain.models.rawSample import RawSample
 from domain.models.rawWheel import RawWheel
 from domain.models.rawParticipant import RawParticipant
 from domain.models.rawValueException import RawValueException
-from infrastructure.models.tableParameter import TableParameter
 
+# Infrastructure
+from infrastructure.models.tableParameter import TableParameter
 
 @dataclass(frozen=True, slots=True)
 class PersistRawParameters:

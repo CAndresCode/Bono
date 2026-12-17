@@ -6,6 +6,7 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
+# Domain
 from domain.enums.recordScope import RecordScope
 
 

@@ -5,10 +5,12 @@
 #=======================================================================================================================
 import unittest
 
+# Domain
 from domain.configuration.databaseConfig import DatabaseConfig
 from domain.enums.databaseAuthentication import DatabaseAuthentication
-from infrastructure.models.sqlConnectionString import SqlConnectionString
 
+# Infrastructure
+from infrastructure.models.sqlConnectionString import SqlConnectionString
 
 class TestSqlConnectionString(unittest.TestCase):
   """Verifies connection attributes without a database."""

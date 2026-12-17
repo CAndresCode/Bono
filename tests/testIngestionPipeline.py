@@ -8,17 +8,21 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
-from application.abc.baseIngestionStep import BaseIngestionStep
-from application.pipelines.ingestionPipeline import IngestionPipeline
+# Domain
 from domain.configuration.storageConfig import StorageConfig
 from domain.configuration.appConfig import AppConfig
 from domain.configuration.databaseConfig import DatabaseConfig
 from domain.configuration.diagnosticsConfig import DiagnosticsConfig
 from domain.enums.databaseAuthentication import DatabaseAuthentication
+
+# Application
+from application.abc.baseIngestionStep import BaseIngestionStep
+from application.pipelines.ingestionPipeline import IngestionPipeline
+
+# Infrastructure
 from infrastructure.steps.Ingestion.readRaw import ReadRaw
 from infrastructure.steps.Ingestion.persistRaw import PersistRaw
 from infrastructure.steps.Ingestion.discoverStints import DiscoverStints
-
 
 class TestIngestionPipeline(unittest.TestCase):
   """Tests construction and sequential execution of ingestion steps."""

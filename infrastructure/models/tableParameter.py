@@ -5,8 +5,8 @@
 #=======================================================================================================================
 from dataclasses import dataclass
 
+# Infrastructure
 from infrastructure.models.tableTypeDefinition import TableTypeDefinition
-
 
 @dataclass(frozen=True, slots=True)
 class TableParameter[T]:

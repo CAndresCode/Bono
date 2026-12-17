@@ -5,6 +5,7 @@
 #=======================================================================================================================
 from dataclasses import dataclass
 
+# Domain
 from domain.configuration.databaseConfig import DatabaseConfig
 from domain.configuration.diagnosticsConfig import DiagnosticsConfig
 from domain.configuration.storageConfig import StorageConfig

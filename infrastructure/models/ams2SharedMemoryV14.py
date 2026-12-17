@@ -5,9 +5,9 @@
 #=======================================================================================================================
 from typing import Final
 
+# Infrastructure
 from infrastructure.enums.binaryFieldType import BinaryFieldType
 from infrastructure.models.ams2Field import Ams2Field
-
 
 class Ams2SharedMemoryV14:
   """Defines field offsets from the audited C++ layout."""

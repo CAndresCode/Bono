@@ -5,9 +5,9 @@
 #=======================================================================================================================
 from dataclasses import dataclass
 
+# Domain
 from domain.configuration.databaseConfig import DatabaseConfig
 from domain.enums.databaseAuthentication import DatabaseAuthentication
-
 
 @dataclass(frozen=True, slots=True)
 class SqlConnectionString:

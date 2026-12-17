@@ -5,8 +5,8 @@
 #=======================================================================================================================
 from dataclasses import dataclass
 
+# Infrastructure
 from infrastructure.enums.tableType import TableType
-
 
 @dataclass(frozen=True, slots=True)
 class TableTypeDefinition[T]:

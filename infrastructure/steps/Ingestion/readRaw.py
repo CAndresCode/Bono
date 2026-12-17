@@ -6,9 +6,7 @@
 from collections.abc import Iterator
 from typing import Final
 
-from infrastructure.models.ams2SharedMemoryV14 import Ams2SharedMemoryV14
-
-from application.abc.baseIngestionStep import BaseIngestionStep
+# Domain
 from domain.configuration.storageConfig import StorageConfig
 from domain.models.rawBatch import RawBatch
 from domain.models.rawSample import RawSample
@@ -16,8 +14,13 @@ from domain.models.rawWheel import RawWheel
 from domain.models.rawParticipant import RawParticipant
 from domain.models.rawValueException import RawValueException
 from domain.models.stintSource import StintSource
-from infrastructure.services.ams2Decoder import Ams2Decoder
 
+# Application
+from application.abc.baseIngestionStep import BaseIngestionStep
+
+# Infrastructure
+from infrastructure.models.ams2SharedMemoryV14 import Ams2SharedMemoryV14
+from infrastructure.services.ams2Decoder import Ams2Decoder
 
 class ReadRaw(BaseIngestionStep):
   """Reads original fields without normalization."""

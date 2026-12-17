@@ -3,6 +3,7 @@
 # Created: 2026-12-16
 # Purpose: Defines supported scalar and table parameter types.
 #=======================================================================================================================
+# Infrastructure
 from infrastructure.models.tableParameter import TableParameter
 
 type DatabaseScalar = str | bytes | bool | int | float | None

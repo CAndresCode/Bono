@@ -10,6 +10,7 @@
 - WaitResult belongs in infrastructure/enums; Kernel32 and ShutdownSignal belong in infrastructure/services. Kernel32 encapsulates native Windows APIs; ShutdownSignal consumes Kernel32 and receives its event name via its constructor.
 
 ## Python conventions
+- Organize imports into contiguous groups in this order: Python standard library, third-party packages, Domain, Application, and Infrastructure. Separate groups with one blank line and label each project-layer group with its exact standalone comment (# Domain, # Application, # Infrastructure). Keep all imports from the same layer together, regardless of component type; omit empty groups. Preserve multiline import syntax and required dependency relationships.
 - A Python file must define at most one class. This rule includes nested classes, enums, dataclasses, and test helpers. Files may contain no classes.
 - Use exactly two spaces per indentation level, including docstrings; no tabs.
 - Use 120 characters as the maximum Python source line length, including indentation. Columns 80 and 100 are visual guides, not mandatory wrapping thresholds. Preserve required external literals and existing file-header separators when splitting would change their meaning.

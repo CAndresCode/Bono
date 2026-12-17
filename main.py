@@ -7,11 +7,12 @@ import logging
 from pathlib import Path
 from typing import Final
 
-from infrastructure.enums.exitCode import ExitCode
-
+# Application
 from application.pipelines.ingestionPipeline import IngestionPipeline
-from infrastructure.configuration.configLoader import ConfigLoader
 
+# Infrastructure
+from infrastructure.enums.exitCode import ExitCode
+from infrastructure.configuration.configLoader import ConfigLoader
 
 #
 def ExecuteBono() -> ExitCode:

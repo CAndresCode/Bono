@@ -9,7 +9,10 @@ from collections.abc import Callable, Sequence
 
 import pyodbc
 
+# Domain
 from domain.configuration.databaseConfig import DatabaseConfig
+
+# Infrastructure
 from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.models.sqlConnectionString import SqlConnectionString
 from infrastructure.models.tableParameter import TableParameter
@@ -20,7 +23,6 @@ from infrastructure.models.databaseParameterTypes import (
   DriverParameter,
   DatabaseRows
 )
-
 
 class DatabaseService:
   """Provides reusable database connection and execution operations."""

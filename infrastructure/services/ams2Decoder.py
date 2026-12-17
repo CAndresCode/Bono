@@ -7,17 +7,18 @@ import math
 import struct
 from hashlib import sha256
 
+# Domain
 from domain.enums.recordScope import RecordScope
-from infrastructure.enums.binaryFieldType import BinaryFieldType
-
 from domain.models.rawSample import RawSample
 from domain.models.rawWheel import RawWheel
 from domain.models.rawParticipant import RawParticipant
 from domain.models.rawValueException import RawValueException
+
+# Infrastructure
+from infrastructure.enums.binaryFieldType import BinaryFieldType
 from infrastructure.models.ams2Field import Ams2Field
 from infrastructure.models.ams2SharedMemoryV14 import Ams2SharedMemoryV14
 from infrastructure.models.ieee754Binary32 import Ieee754Binary32
-
 
 class Ams2Decoder:
   """Decodes the audited binary layout using explicit little-endian offsets."""

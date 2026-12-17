@@ -8,18 +8,20 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock
 
+# Domain
 from domain.configuration.databaseConfig import DatabaseConfig
 from domain.configuration.diagnosticsConfig import DiagnosticsConfig
 from domain.enums.databaseAuthentication import DatabaseAuthentication
 from domain.models.rawBatch import RawBatch
 from domain.models.stintSource import StintSource
+
+# Infrastructure
 from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.models.tableParameter import TableParameter
 from infrastructure.models.persistRawParameters import PersistRawParameters
 from infrastructure.models.tableTypeCatalog import TableTypeCatalog
 from infrastructure.services.ams2Decoder import Ams2Decoder
 from infrastructure.steps.Ingestion.persistRaw import PersistRaw
-
 
 class TestPersistRaw(unittest.TestCase):
   """Verifies TVP calls and transaction checks."""

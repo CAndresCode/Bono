@@ -5,8 +5,8 @@
 #=======================================================================================================================
 from dataclasses import dataclass
 
+# Infrastructure
 from infrastructure.enums.binaryFieldType import BinaryFieldType
-
 
 @dataclass(frozen=True, slots=True)
 class Ams2Field:
