@@ -9,4 +9,4 @@ from enum import Enum
 class StoredProcedure(Enum):
   """Defines the registered stored procedure execution scripts."""
 
-  persistRaw = "persistRaw.sql"
+  persistRaw = "SPB_ING_MV_RawSamples.sql"

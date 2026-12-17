@@ -329,11 +329,11 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with self.assertRaises(TypeError):
-      service.Execute("persistRaw.sql")
+      service.Execute("SPB_ING_MV_RawSamples.sql")
 
     #
     with self.assertRaises(TypeError):
-      service.ExecuteMany(Path("persistRaw.sql"), [(1,)])
+      service.ExecuteMany(Path("SPB_ING_MV_RawSamples.sql"), [(1,)])
 
     connect.return_value.cursor.assert_not_called()
     connect.return_value.commit.assert_not_called()

@@ -8,7 +8,7 @@ Bono archives each original BIN as one row in dbo.ING_MV_RawSamples. No decoding
 
 Database provisioning is managed outside this repository. Before running Bono, an administrator must provision dbo.ING_MV_RawSamples with the binary archive schema, dbo.TT_ING_MV_RawSamples and dbo.SPB_ING_MV_RawSamples in the database configured in app.config.json. Existing relational archives must be preserved and original BINs reimported; do not assume relational rows can reconstruct the original bytes.
 
-Only runtime stored procedure invocation scripts are maintained in sql/execution. Bono does not create or modify database objects.
+Only runtime stored procedure invocation scripts are maintained in sql/execution, named exactly after their physical stored procedure (e.g., sql/execution/SPB_ING_MV_RawSamples.sql). Bono does not create or modify database objects.
 
 Configure the SQL connection and install requirements.txt and ODBC Driver 18. For a trusted local development instance only, trustServerCertificate may be enabled if necessary.
 

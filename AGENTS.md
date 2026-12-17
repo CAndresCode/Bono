@@ -79,7 +79,7 @@ Pattern: `<PREFIX>_<MOD>_<TYPE>_<PluralEntity>[_<Qualifier>]`
 * Use module code `ING` for ingestion and `MV` for durable archived samples (not temporary staging).
 * The binary archive table is `dbo.ING_MV_RawSamples`; the batch procedure is `dbo.SPB_ING_MV_RawSamples`.
 * User-defined table types use `TT_<MOD>_<TYPE>_<PluralEntity>`; the binary TVP is `dbo.TT_ING_MV_RawSamples`. This supplements the conventions above for table types.
-* Python models and runtime script filenames retain Python naming conventions. Physical database identifiers are not configurable values.
+* Python models, enums and Python filenames retain Python naming conventions. Runtime SQL execution filenames MUST exactly match the physical stored procedure name, including its uppercase prefixes and PascalCase entity, followed by `.sql` (e.g., `SPB_ING_MV_RawSamples.sql`). The StoredProcedure enum value MUST match that filename. Physical database identifiers are not configurable values.
 * Database DDL remains outside the application repository.
 
 ## Database transactions
