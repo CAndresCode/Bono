@@ -7,12 +7,10 @@ import logging
 from pathlib import Path
 from typing import Final
 
-# Application
-from application.pipelines.ingestionPipeline import IngestionPipeline
-
 # Infrastructure
 from infrastructure.enums.exitCode import ExitCode
 from infrastructure.configuration.configLoader import ConfigLoader
+from infrastructure.logging.loggingLifecycle import LoggingLifecycle
 
 #
 def ExecuteBono() -> ExitCode:
@@ -25,19 +23,41 @@ def ExecuteBono() -> ExitCode:
   #
   try:
     configName: Final[str] = "app.config.json"
-    config = ConfigLoader().Load(Path(__file__).resolve().parent / configName)
-  except Exception:
-    logging.exception("Unable to initialize application configuration")
-    return ExitCode.failure
+    configPath = Path(__file__).resolve().parent / configName
+    loader     = ConfigLoader()
+    settings   = loader.Load(configPath)
+    loggingConfig = settings["logging"]
 
-  #
-  try:
-    IngestionPipeline(config).Execute()
-  except Exception:
-    logging.getLogger(config.diagnostics.loggerName).exception(config.diagnostics.executionFailure)
-    return ExitCode.failure
+    #
+    with LoggingLifecycle(loggingConfig):
+      logger = logging.getLogger()
 
-  return ExitCode.success
+      #
+      try:
+        config = loader.Parse(settings, configPath)
+      except Exception:
+        logger.exception("Unable to initialize application configuration")
+        return ExitCode.failure
+
+      logger = logging.getLogger(config.diagnostics.loggerName)
+      logger.info(config.diagnostics.started)
+
+      #
+      try:
+        # Application
+        from application.pipelines.ingestionPipeline import IngestionPipeline
+
+        IngestionPipeline(config).Execute()
+      except BaseException:
+        logger.exception(config.diagnostics.executionFailure)
+        return ExitCode.failure
+      finally:
+        logger.info(config.diagnostics.stopped)
+
+    return ExitCode.success
+  except Exception:
+    logging.exception("Unable to initialize application configuration or logging")
+    return ExitCode.failure
 
 
 #

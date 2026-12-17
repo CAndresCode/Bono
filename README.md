@@ -12,3 +12,6 @@ IEEE 754 binary32 constants are owned by Ieee754Binary32; the sample exception s
 Verification is transactional per batch; no whole-stint deletion clearance is implemented. SQL Server/ODBC integration tests remain required, including empty exception TVPs and binary payload transmission. Keep original BINs until full source-to-database verification and backup restore tests are completed.
 
 Tests: python -m unittest discover -s tests -v
+
+## Logging
+Bono writes dated daily logs to C:/Data/Logs/Bono_YYYY-MM-DD.log by default, using the Nexus daily file handler and logging lifecycle. Configure the location, banners, levels and diagnostic templates in app.config.json. Startup, shutdown, step timing, real decoding batches and persistence batches are logged; exceptions retain tracebacks. If JSON cannot be read or logging initialization fails, the bootstrap exception is reported to stderr.

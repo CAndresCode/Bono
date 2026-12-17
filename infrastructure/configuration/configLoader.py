@@ -4,7 +4,6 @@
 # Purpose: Loads Bono configuration and initializes logging.
 #=======================================================================================================================
 import json
-import logging.config
 from pathlib import Path
 
 # Domain
@@ -18,14 +17,14 @@ class ConfigLoader:
   """Loads application settings from the configured JSON file."""
 
   #
-  def Load(self, path: Path) -> AppConfig:
-    """Loads storage settings and configures logging.
+  def Load(self, path: Path) -> dict[str, object]:
+    """Loads the native JSON configuration.
 
     Args:
       path (Path): Application configuration file.
 
     Returns:
-      AppConfig: Application settings.
+      dict[str, object]: Native configuration values.
 
     Raises:
       OSError: If the configuration file cannot be read.
@@ -34,21 +33,26 @@ class ConfigLoader:
 
     #
     with path.open(encoding="utf-8") as file:
-      config = json.load(file)
+      return json.load(file)
 
-    #
-    for handler in config["logging"]["handlers"].values():
+  #
+  def Parse(self, config: dict[str, object], path: Path) -> AppConfig:
+    """Builds validated application settings from the native configuration.
 
-      #
-      if "filename" in handler:
-        Path(handler["filename"]).parent.mkdir(parents=True, exist_ok=True)
+    Args:
+      config (dict[str, object]): Native configuration values.
+      path (Path): Application configuration file.
 
-    logging.config.dictConfig(config["logging"])
+    Returns:
+      AppConfig: Validated application settings.
+    """
     databaseSettings = config["database"]
     databaseSettings["scriptsPath"] = str((path.resolve().parent / databaseSettings["scriptsPath"]).resolve())
     databaseSettings["authentication"] = DatabaseAuthentication(databaseSettings["authentication"])
-    return AppConfig(
+    #
+    applicationConfig = AppConfig(
       StorageConfig(**config["storage"]),
       DatabaseConfig(**databaseSettings),
       DiagnosticsConfig(**config["diagnostics"])
     )
+    return applicationConfig

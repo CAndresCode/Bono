@@ -3,11 +3,14 @@
 # Created: 2026-12-16
 # Purpose: Reads and decodes complete V14 captures in bounded batches.
 #=======================================================================================================================
+import logging
+from time import perf_counter
 from collections.abc import Iterator
 from typing import Final
 
 # Domain
 from domain.configuration.storageConfig import StorageConfig
+from domain.configuration.diagnosticsConfig import DiagnosticsConfig
 from domain.models.rawBatch import RawBatch
 from domain.models.rawSample import RawSample
 from domain.models.rawWheel import RawWheel
@@ -28,14 +31,17 @@ class ReadRaw(BaseIngestionStep):
   sourceExtension: Final[str] = ".bin"
 
   #
-  def __init__(self, config: StorageConfig) -> None:
+  def __init__(self, config: StorageConfig, diagnostics: DiagnosticsConfig) -> None:
     """Initializes the raw reader and decoder.
 
     Args:
       config (StorageConfig): Source path and batch settings.
+      diagnostics (DiagnosticsConfig): Application diagnostics settings.
     """
-    self.config  = config
-    self.decoder = Ams2Decoder()
+    self.config       = config
+    self.decoder      = Ams2Decoder()
+    self.diagnostics  = diagnostics
+    self.logger       = logging.getLogger(diagnostics.loggerName)
 
   #
   def Process(self, data: object) -> Iterator[RawBatch]:
@@ -74,51 +80,65 @@ class ReadRaw(BaseIngestionStep):
 
     #
     for stint in stints:
-      samples: list[RawSample]             = []
-      wheels: list[RawWheel]               = []
-      participants: list[RawParticipant]   = []
-      exceptions: list[RawValueException]  = []
+      self.logger.info(self.diagnostics.stintStart, stint.stintId, extra={"separatorBefore": True})
 
       #
-      entries = sorted(
-        (entry for entry in stint.path.iterdir() if entry.is_file() and entry.suffix.lower() == self.sourceExtension),
-        key=lambda entry: (int(entry.stem), entry.name)
-      )
-      for entry in entries:
+      try:
+        yield from self.ReadStint(stint)
+      except Exception:
+        self.logger.exception(self.diagnostics.readFailure, stint.stintId)
+        raise
+      else:
+        self.logger.info(self.diagnostics.stintEnd, stint.stintId, extra={"separatorAfter": True})
 
-        #
-        before  = entry.stat()
-        payload = entry.read_bytes()
-        after   = entry.stat()
-        if (
-          before.st_size != after.st_size
-          or before.st_mtime_ns != after.st_mtime_ns
-          or len(payload) != Ams2SharedMemoryV14.sampleSize
-        ):
-          raise ValueError(f"Incomplete or changing source: {entry}")
+  #
+  def ReadStint(self, stint: StintSource) -> Iterator[RawBatch]:
+    """Reads and times actual decoding work for each bounded batch.
 
-        sample, wheelRows, participantRows, exceptionRows = self.decoder.Decode(payload, int(entry.stem), entry.name)
-        samples.append(sample)
-        wheels.extend(wheelRows)
-        participants.extend(participantRows)
-        exceptions.extend(exceptionRows)
+    Args:
+      stint (StintSource): Source directory to decode.
 
-        #
-        if len(samples) == self.config.batchSize:
-          yield RawBatch(
-            stint,
-            tuple(samples),
-            tuple(wheels),
-            tuple(participants),
-            tuple(exceptions)
-          )
-          samples.clear()
-          wheels.clear()
-          participants.clear()
-          exceptions.clear()
+    Yields:
+      RawBatch: Decoded batch ready for persistence.
+    """
+    start: float | None = None
+    samples: list[RawSample]             = []
+    wheels: list[RawWheel]               = []
+    participants: list[RawParticipant]   = []
+    exceptions: list[RawValueException]  = []
+
+    #
+    entries = sorted(
+      (entry for entry in stint.path.iterdir() if entry.is_file() and entry.suffix.lower() == self.sourceExtension),
+      key=lambda entry: (int(entry.stem), entry.name)
+    )
+    for entry in entries:
 
       #
-      if samples:
+      if start is None:
+        start = perf_counter()
+        self.logger.debug(self.diagnostics.readStart, stint.stintId)
+
+      #
+      before  = entry.stat()
+      payload = entry.read_bytes()
+      after   = entry.stat()
+      if (
+        before.st_size != after.st_size
+        or before.st_mtime_ns != after.st_mtime_ns
+        or len(payload) != Ams2SharedMemoryV14.sampleSize
+      ):
+        raise ValueError(f"Incomplete or changing source: {entry}")
+
+      sample, wheelRows, participantRows, exceptionRows = self.decoder.Decode(payload, int(entry.stem), entry.name)
+      samples.append(sample)
+      wheels.extend(wheelRows)
+      participants.extend(participantRows)
+      exceptions.extend(exceptionRows)
+
+      #
+      if len(samples) == self.config.batchSize:
+        self.logger.debug(self.diagnostics.readEnd, stint.stintId, len(samples), perf_counter() - start)
         yield RawBatch(
           stint,
           tuple(samples),
@@ -126,3 +146,19 @@ class ReadRaw(BaseIngestionStep):
           tuple(participants),
           tuple(exceptions)
         )
+        samples.clear()
+        wheels.clear()
+        participants.clear()
+        exceptions.clear()
+        start = None
+
+    #
+    if samples:
+      self.logger.debug(self.diagnostics.readEnd, stint.stintId, len(samples), perf_counter() - start)
+      yield RawBatch(
+        stint,
+        tuple(samples),
+        tuple(wheels),
+        tuple(participants),
+        tuple(exceptions)
+      )

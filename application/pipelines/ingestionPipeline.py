@@ -34,7 +34,7 @@ class IngestionPipeline:
     #
     self.steps: list[BaseIngestionStep] = [
       DiscoverStints(config.storage),
-      ReadRaw(config.storage),
+      ReadRaw(config.storage, config.diagnostics),
       PersistRaw(config.database, config.diagnostics)
     ]
 
@@ -69,7 +69,7 @@ class IngestionPipeline:
       object: Output of the current step.
     """
     stepName = type(step).__name__
-    self.logger.info(self.diagnostics.stepStart, stepName)
+    self.logger.debug(self.diagnostics.stepStart, stepName)
 
     #
     start = perf_counter()
@@ -79,5 +79,5 @@ class IngestionPipeline:
       self.logger.exception(self.diagnostics.stepFailure, stepName)
       raise
 
-    self.logger.info(self.diagnostics.stepEnd, stepName, perf_counter() - start)
+    self.logger.debug(self.diagnostics.stepEnd, stepName, perf_counter() - start)
     return result

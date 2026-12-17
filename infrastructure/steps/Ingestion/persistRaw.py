@@ -4,6 +4,7 @@
 # Purpose: Persists decoded batches through a single SQL Server stored procedure.
 #=======================================================================================================================
 import logging
+from time import perf_counter
 from collections.abc import Iterator
 
 # Domain
@@ -67,8 +68,23 @@ class PersistRaw(BaseIngestionStep):
         if not isinstance(batch, RawBatch):
           raise TypeError("Expected RawBatch")
 
-        self.databaseService.Connect()
-        inserted += self.Persist(batch)
+        #
+        start = perf_counter()
+        self.logger.debug(self.diagnostics.batchStart, batch.source.stintId, len(batch.samples))
+        try:
+          self.databaseService.Connect()
+          count = self.Persist(batch)
+        except Exception:
+          self.logger.exception(self.diagnostics.batchFailure, batch.source.stintId)
+          raise
+
+        inserted += count
+        self.logger.debug(
+          self.diagnostics.batchEnd,
+          batch.source.stintId,
+          count,
+          perf_counter() - start
+        )
     finally:
       self.databaseService.Disconnect()
 

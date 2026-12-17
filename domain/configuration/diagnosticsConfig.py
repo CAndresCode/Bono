@@ -16,3 +16,13 @@ class DiagnosticsConfig:
   stepEnd:           str
   persisted:         str
   executionFailure:  str
+  started:           str
+  stopped:           str
+  stintStart:        str
+  stintEnd:          str
+  batchStart:        str
+  batchEnd:          str
+  readStart:         str
+  readEnd:           str
+  readFailure:       str
+  batchFailure:      str

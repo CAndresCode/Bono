@@ -65,7 +65,17 @@ class TestPersistRaw(unittest.TestCase):
         "%s failed",
         "%s end | Elapsed: %.3f s",
         "Verified: %d",
-        "Failed"
+        "Failed",
+        "Bono started",
+        "Bono stopped",
+        "Stint %s started",
+        "Stint %s finished",
+        "PersistRaw batch start | Stint: %s | Samples: %d",
+        "PersistRaw batch end | Stint: %s | Inserted: %d | Elapsed: %.3f s",
+        "ReadRaw batch start | Stint: %s",
+        "ReadRaw batch end | Stint: %s | Samples: %d | Elapsed: %.3f s",
+        "ReadRaw failed | Stint: %s",
+        "PersistRaw batch failed | Stint: %s"
       )
     )
     step.databaseService = Mock()

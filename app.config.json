@@ -4,6 +4,7 @@
     "batchSize": 500
   },
   "logging": {
+    "asyncEnabled": false,
     "version": 1,
     "disable_existing_loggers": false,
     "formatters": {
@@ -13,30 +14,51 @@
       }
     },
     "handlers": {
-      "console": {
-        "class": "logging.StreamHandler",
-        "formatter": "standard"
-      },
       "daily": {
-        "class": "logging.handlers.TimedRotatingFileHandler",
-        "filename": "C:/Data/Logs/Bono.log",
-        "when": "midnight",
-        "encoding": "utf-8",
-        "formatter": "standard"
+        "class": "infrastructure.logging.loggingSetup.DailyFileHandler",
+        "path": "C:/Data/Logs",
+        "formatter": "standard",
+        "description": "Bono daily application log",
+        "fileNamePrefix": "Bono",
+        "dateCheckIntervalSeconds": 1,
+        "header": {
+          "text": "",
+          "width": 120,
+          "character": "=",
+          "edge": "--"
+        },
+        "footer": {
+          "text": "",
+          "width": 120,
+          "character": "=",
+          "edge": "--"
+        },
+        "separator": {
+          "width": 118,
+          "character": "-"
+        }
+      },
+      "queue": {
+        "class": "logging.handlers.QueueHandler",
+        "handlers": [
+          "daily"
+        ],
+        "respect_handler_level": true
       }
     },
     "root": {
       "level": "INFO",
       "handlers": [
-        "console",
-        "daily"
+        "queue"
       ]
     },
     "loggers": {
       "Bono": {
-        "level": "INFO",
-        "handlers": [],
-        "propagate": true
+        "level": "DEBUG",
+        "handlers": [
+          "queue"
+        ],
+        "propagate": false
       }
     }
   },
@@ -56,6 +78,16 @@
     "stepFailure": "%s failed",
     "stepEnd": "%s end | Elapsed: %.3f s",
     "persisted": "Verified newly inserted samples: %d",
-    "executionFailure": "Bono execution failed"
+    "executionFailure": "Bono execution failed",
+    "started": "Bono started",
+    "stopped": "Bono stopped",
+    "stintStart": "Stint %s started",
+    "stintEnd": "Stint %s finished",
+    "batchStart": "PersistRaw batch start | Stint: %s | Samples: %d",
+    "batchEnd": "PersistRaw batch end | Stint: %s | Inserted: %d | Elapsed: %.3f s",
+    "readStart": "ReadRaw batch start | Stint: %s",
+    "readEnd": "ReadRaw batch end | Stint: %s | Samples: %d | Elapsed: %.3f s",
+    "readFailure": "ReadRaw failed | Stint: %s",
+    "batchFailure": "PersistRaw batch failed | Stint: %s"
   }
 }
