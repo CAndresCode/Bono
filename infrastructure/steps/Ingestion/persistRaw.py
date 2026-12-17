@@ -18,10 +18,10 @@ from application.abc.baseIngestionStep import BaseIngestionStep
 # Infrastructure
 from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.services.databaseService import DatabaseService
-from infrastructure.models.tableParameter import TableParameter
-from infrastructure.models.tableTypeCatalog import TableTypeCatalog
-from infrastructure.models.persistRawParameters import PersistRawParameters
-from infrastructure.models.persistRawResult import PersistRawResult
+from infrastructure.models.tableTypes.tableParameter import TableParameter
+from infrastructure.models.tableTypes.tableTypeCatalog import TableTypeCatalog
+from infrastructure.models.storedProcedures.parameters.persistRawParameters import PersistRawParameters
+from infrastructure.models.storedProcedures.results.persistRawResult import PersistRawResult
 from infrastructure.models.databaseParameterTypes import DatabaseRows
 
 class PersistRaw(BaseIngestionStep):
@@ -118,32 +118,12 @@ class PersistRaw(BaseIngestionStep):
       Raises:
         ValueError: If the result does not confirm the full batch.
       """
-      result = self.ParseResult(rows)
+      result = PersistRawResult.FromRows(rows)
 
       #
       if not 0 <= result.insertedCount <= len(batch.samples) or result.verifiedCount != len(batch.samples):
         raise ValueError("SQL verification failed")
 
     rows = self.databaseService.Execute(StoredProcedure.persistRaw, parameters, validateResult=ValidateResult)
-    return self.ParseResult(rows).insertedCount
+    return PersistRawResult.FromRows(rows).insertedCount
 
-  #
-  def ParseResult(self, rows: DatabaseRows) -> PersistRawResult:
-    """Converts the database result into a typed persistence result.
-
-    Args:
-      rows (DatabaseRows): Result rows from the database boundary.
-
-    Returns:
-      PersistRawResult: Named persistence counts.
-
-    Raises:
-      ValueError: If the returned result does not match its contract.
-    """
-
-    #
-    match rows:
-      case ((int(insertedCount), int(verifiedCount)),):
-        return PersistRawResult(insertedCount, verifiedCount)
-      case _:
-        raise ValueError("Unexpected SQL verification result")

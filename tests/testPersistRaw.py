@@ -18,9 +18,9 @@ from domain.models.stintSource import StintSource
 
 # Infrastructure
 from infrastructure.enums.storedProcedure import StoredProcedure
-from infrastructure.models.tableParameter import TableParameter
-from infrastructure.models.persistRawParameters import PersistRawParameters
-from infrastructure.models.tableTypeCatalog import TableTypeCatalog
+from infrastructure.models.tableTypes.tableParameter import TableParameter
+from infrastructure.models.storedProcedures.parameters.persistRawParameters import PersistRawParameters
+from infrastructure.models.tableTypes.tableTypeCatalog import TableTypeCatalog
 from infrastructure.steps.Ingestion.persistRaw import PersistRaw
 
 class TestPersistRaw(unittest.TestCase):

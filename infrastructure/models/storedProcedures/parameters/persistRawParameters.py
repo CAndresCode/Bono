@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from domain.models.rawSample import RawSample
 
 # Infrastructure
-from infrastructure.models.tableParameter import TableParameter
+from infrastructure.models.tableTypes.tableParameter import TableParameter
 
 
 @dataclass(frozen=True, slots=True)

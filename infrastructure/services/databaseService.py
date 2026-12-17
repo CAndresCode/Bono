@@ -15,8 +15,8 @@ from domain.configuration.databaseConfig import DatabaseConfig
 # Infrastructure
 from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.models.sqlConnectionString import SqlConnectionString
-from infrastructure.models.tableParameter import TableParameter
-from infrastructure.models.tableTypeCatalog import TableTypeCatalog
+from infrastructure.models.tableTypes.tableParameter import TableParameter
+from infrastructure.models.tableTypes.tableTypeCatalog import TableTypeCatalog
 from infrastructure.models.databaseParameterTypes import (
   DatabaseParameter,
   DatabaseScalar,

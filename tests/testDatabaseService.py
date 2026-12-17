@@ -15,8 +15,8 @@ from domain.enums.databaseAuthentication import DatabaseAuthentication
 # Infrastructure
 from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.services.databaseService import DatabaseService
-from infrastructure.models.tableParameter import TableParameter
-from infrastructure.models.tableTypeCatalog import TableTypeCatalog
+from infrastructure.models.tableTypes.tableParameter import TableParameter
+from infrastructure.models.tableTypes.tableTypeCatalog import TableTypeCatalog
 
 class TestDatabaseService(unittest.TestCase):
   """Tests the service without a live database."""

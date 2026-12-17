@@ -6,7 +6,7 @@
 from dataclasses import dataclass
 
 # Infrastructure
-from infrastructure.models.tableTypeDefinition import TableTypeDefinition
+from infrastructure.models.tableTypes.tableTypeDefinition import TableTypeDefinition
 
 @dataclass(frozen=True, slots=True)
 class TableParameter[T]:

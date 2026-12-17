@@ -19,3 +19,5 @@ The procedure compares complete payloads, sizes and SHA-256 before the applicati
 Logs: C:/Data/Logs/Bono_YYYY-MM-DD.log.
 
 Tests: python -m unittest discover -s tests -v
+
+Database models are grouped under `infrastructure/models/tableTypes/`, `infrastructure/models/storedProcedures/parameters/` and `infrastructure/models/storedProcedures/results/`. Each stored procedure returns an explicit typed result; its mapping is owned by the corresponding result model.

@@ -10,7 +10,7 @@ from domain.models.rawSample import RawSample
 
 # Infrastructure
 from infrastructure.enums.tableType import TableType
-from infrastructure.models.tableTypeDefinition import TableTypeDefinition
+from infrastructure.models.tableTypes.tableTypeDefinition import TableTypeDefinition
 
 class TableTypeCatalog:
   """Provides immutable definitions for the persistence contract."""

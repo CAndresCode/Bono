@@ -225,7 +225,7 @@ BEGIN
     THROW 50104, 'Stored file differs from source; transaction rejected.', 1;
 
   --
-  -- Return the exact two-column result expected by PersistRaw.ParseResult.
+  -- Return the exact two-column result expected by PersistRawResult.FromRows.
   SELECT @insertedCount AS [insertedCount], COUNT(*) AS [verifiedCount]
   FROM @samples;
 END;
