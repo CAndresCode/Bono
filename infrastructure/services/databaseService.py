@@ -124,7 +124,12 @@ class DatabaseService:
 
       #
       try:
-        cursor.execute(sql, *(self.SerializeParameter(parameter) for parameter in self.GetParameters(parameters)))
+        #
+        driverParameters = tuple(
+          self.SerializeParameter(parameter)
+          for parameter in self.GetParameters(parameters)
+        )
+        cursor.execute(sql, driverParameters)
         rows: DatabaseRows = ()
         hasResult = False
 

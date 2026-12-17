@@ -79,7 +79,7 @@ class ReadRaw(BaseIngestionStep):
       try:
         yield from self.ReadStint(stint)
       except Exception:
-        self.logger.exception(self.diagnostics.readFailure, stint.stintId)
+        self.logger.error(self.diagnostics.readFailure, stint.stintId)
         raise
       else:
         self.logger.info(self.diagnostics.stintEnd, stint.stintId, extra={"separatorAfter": True})

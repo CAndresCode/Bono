@@ -76,7 +76,7 @@ class IngestionPipeline:
     try:
       result = step.Process(data)
     except Exception:
-      self.logger.exception(self.diagnostics.stepFailure, stepName)
+      self.logger.error(self.diagnostics.stepFailure, stepName)
       raise
 
     self.logger.debug(self.diagnostics.stepEnd, stepName, perf_counter() - start)

@@ -4,6 +4,7 @@
 # Purpose: Tests the reusable SQL Server connection and script execution service.
 #=======================================================================================================================
 import unittest
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -11,6 +12,7 @@ from unittest.mock import patch
 # Domain
 from domain.configuration.databaseConfig import DatabaseConfig
 from domain.enums.databaseAuthentication import DatabaseAuthentication
+from domain.models.rawSample import RawSample
 
 # Infrastructure
 from infrastructure.enums.storedProcedure import StoredProcedure
@@ -98,7 +100,7 @@ class TestDatabaseService(unittest.TestCase):
       script.write_text("EXEC dbo.Example ?", encoding="utf-8")
       self.assertEqual(service.Execute(StoredProcedure.persistRaw, (b"abc",)), ((1,),))
 
-    cursor.execute.assert_called_once_with("EXEC dbo.Example ?", b"abc")
+    cursor.execute.assert_called_once_with("EXEC dbo.Example ?", (b"abc",))
     cursor.close.assert_called_once()
     connect.return_value.commit.assert_called_once()
     connect.return_value.rollback.assert_not_called()
@@ -127,7 +129,31 @@ class TestDatabaseService(unittest.TestCase):
     cursor.description = (("insertedCount",),)
     cursor.fetchall.return_value = [(1,)]
     cursor.nextset.return_value = None
-    samples = TableParameter(TableTypeCatalog.rawSample, ())
+    payload = b"\x00\xff\x00"
+
+    #
+    records = tuple(
+      RawSample(
+        "01",
+        index,
+        f"{index}.bin",
+        f"C:/Data/RawData/01/{index}.bin",
+        payload,
+        len(payload),
+        sha256(payload).digest()
+      )
+      for index in range(100)
+    )
+    samples = TableParameter(TableTypeCatalog.rawSample, records)
+
+    #
+    def ExecuteDriver(sql: str, parameters: tuple[object, ...]) -> None:
+      """Simulates pyodbc's outer parameter count check."""
+      self.assertEqual(sql.count("?"), len(parameters))
+      self.assertIsInstance(parameters, tuple)
+      self.assertEqual(len(parameters[0]), 102)
+
+    cursor.execute.side_effect = ExecuteDriver
 
     #
     with TemporaryDirectory() as directory:
@@ -148,7 +174,16 @@ class TestDatabaseService(unittest.TestCase):
       script.write_text("{CALL dbo.SPB_ING_MV_RawSamples (?)}", encoding="utf-8")
       self.assertEqual(service.Execute(StoredProcedure.persistRaw, (samples,)), ((1,),))
 
-    cursor.execute.assert_called_once_with("{CALL dbo.SPB_ING_MV_RawSamples (?)}", ["TT_ING_MV_RawSamples", "dbo"])
+    #
+    cursor.execute.assert_called_once_with(
+      "{CALL dbo.SPB_ING_MV_RawSamples (?)}",
+      (["TT_ING_MV_RawSamples", "dbo", *[(
+        row.stintId, row.sampleIndex, row.fileName, row.sourcePath,
+        row.payload, row.byteSize, row.sourceSha256
+      ) for row in records]],)
+    )
+    connect.return_value.commit.assert_called_once()
+    connect.return_value.rollback.assert_not_called()
     service.Disconnect()
 
   #

@@ -75,7 +75,7 @@ class PersistRaw(BaseIngestionStep):
           self.databaseService.Connect()
           count = self.Persist(batch)
         except Exception:
-          self.logger.exception(self.diagnostics.batchFailure, batch.source.stintId)
+          self.logger.error(self.diagnostics.batchFailure, batch.source.stintId)
           raise
 
         inserted += count
