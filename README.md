@@ -6,9 +6,9 @@ Bono archives each original BIN as one row in dbo.ING_MV_RawSamples. No decoding
 
 ## Database prerequisites
 
-Database provisioning is managed outside this repository. Before running Bono, an administrator must provision dbo.ING_MV_RawSamples with the binary archive schema, dbo.TT_ING_MV_RawSamples and dbo.SPB_ING_MV_RawSamples in the database configured in app.config.json. Existing relational archives must be preserved and original BINs reimported; do not assume relational rows can reconstruct the original bytes.
+Before running Bono, back up any existing Bono database and execute the single commented installation script `ddbb/createDatabase.sql` manually in SSMS, with an account authorized to create the database and its objects. It creates the default database Bono if absent, creates dbo.ING_MV_RawSamples and dbo.TT_ING_MV_RawSamples if absent, and creates or updates dbo.SPB_ING_MV_RawSamples. It never drops existing data. If the configured database name differs, adapt the database name in the installation script before execution. Existing incompatible target objects require an explicit migration; do not drop them to force installation. Existing relational archives must be preserved and original BINs reimported; do not assume relational rows can reconstruct the original bytes.
 
-Only runtime stored procedure invocation scripts are maintained in sql, named exactly after their physical stored procedure (e.g., sql/SPB_ING_MV_RawSamples.sql). Bono does not create or modify database objects.
+The `ddbb/` installation script is never executed by Bono. Only runtime stored procedure invocation scripts are maintained in sql, named exactly after their physical stored procedure (e.g., sql/SPB_ING_MV_RawSamples.sql). Bono does not create or modify database objects.
 
 Configure the SQL connection and install requirements.txt and ODBC Driver 18. For a trusted local development instance only, trustServerCertificate may be enabled if necessary.
 

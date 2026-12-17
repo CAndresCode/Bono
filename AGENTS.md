@@ -80,7 +80,7 @@ Pattern: `<PREFIX>_<MOD>_<TYPE>_<PluralEntity>[_<Qualifier>]`
 * The binary archive table is `dbo.ING_MV_RawSamples`; the batch procedure is `dbo.SPB_ING_MV_RawSamples`.
 * User-defined table types use `TT_<MOD>_<TYPE>_<PluralEntity>`; the binary TVP is `dbo.TT_ING_MV_RawSamples`. This supplements the conventions above for table types.
 * Python models, enums and Python filenames retain Python naming conventions. Runtime SQL execution filenames MUST exactly match the physical stored procedure name, including its uppercase prefixes and PascalCase entity, followed by `.sql` (e.g., `SPB_ING_MV_RawSamples.sql`). The StoredProcedure enum value MUST match that filename. Physical database identifiers are not configurable values.
-* Database DDL remains outside the application repository.
+* Maintain exactly one complete, commented database installation script in the root `ddbb/` directory: `ddbb/createDatabase.sql`. This script is executed manually by the database administrator, never by Bono.
 
 ## Database transactions
 - Model procedure-specific arguments and results with typed dataclasses. Convert external positional result rows at the persistence boundary. Register table definitions only in TableTypeCatalog; DatabaseService must not enumerate telemetry-specific table types.
@@ -92,7 +92,7 @@ Pattern: `<PREFIX>_<MOD>_<TYPE>_<PluralEntity>[_<Qualifier>]`
 - Stored procedures must propagate errors and must not independently commit a transaction owned by DatabaseService. Keep SQL statements in dedicated SQL files.
 
 ## Configuration and logging
-- Database provisioning and deployment DDL (database, tables, table types, functions, stored procedure definitions and migrations) are managed outside this application repository. Retain only runtime SQL execution scripts under sql, registered in StoredProcedure. Never create, alter or drop database objects from the application. Physical schema and type names remain structural contracts.
+- Consolidate database provisioning DDL (database, tables, table types, functions, stored procedure definitions and constraints) into the single commented `ddbb/createDatabase.sql` script at repository root. Keep runtime SQL invocation scripts separately under `sql/`, registered in StoredProcedure. Database provisioning is manual and independent of application execution. Never create, alter or drop database objects from Bono. Installation scripts must preserve existing data and must not silently drop or replace incompatible objects. Physical schema and type names remain structural contracts.
 - All operating settings are required in app.config.json; do not duplicate them with silent defaults in configuration models. Keep protocol sizes, offsets, physical SQL identifiers and mandatory transaction behavior in their owning components. Use enums for binary field types, record scopes and process exit codes.
 - Configure application diagnostics logger names and message templates through the diagnostics node; use dictConfig for logging levels, handlers and formatting. Bootstrap errors before configuration is loaded may use a fixed diagnostic message.
 - app.config.json is the single configuration source for Python and NexusLauncher.ps1.
