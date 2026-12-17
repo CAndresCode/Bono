@@ -44,7 +44,7 @@ class PersistRaw(BaseIngestionStep):
     """Persists and verifies each batch in one transaction.
 
     Args:
-      data (object): Iterator of decoded raw batches.
+      data (object): Iterator of original binary batches.
 
     Returns:
       int: Number of newly inserted samples.
@@ -93,10 +93,10 @@ class PersistRaw(BaseIngestionStep):
 
   #
   def Persist(self, batch: RawBatch) -> int:
-    """Passes typed collections and commits only after SQL verification.
+    """Passes complete binary files and commits only after SQL verification.
 
     Args:
-      batch (RawBatch): Decoded sample, wheel, participant and exception collections.
+      batch (RawBatch): Original binary files and integrity metadata.
 
     Returns:
       int: Number of newly inserted samples.
@@ -106,14 +106,7 @@ class PersistRaw(BaseIngestionStep):
     """
 
     #
-    parameters = PersistRawParameters(
-      sourceStintId = batch.source.stintId,
-      sourcePath    = str(batch.source.path.resolve()),
-      samples       = TableParameter(TableTypeCatalog.rawSample, batch.samples),
-      wheels        = TableParameter(TableTypeCatalog.rawWheel, batch.wheels),
-      participants  = TableParameter(TableTypeCatalog.rawParticipant, batch.participants),
-      exceptions    = TableParameter(TableTypeCatalog.rawValueException, batch.exceptions)
-    )
+    parameters = PersistRawParameters(TableParameter(TableTypeCatalog.rawSample, batch.samples))
 
     #
     def ValidateResult(rows: DatabaseRows) -> None:

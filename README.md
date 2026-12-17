@@ -2,16 +2,24 @@
 
 Python 3.12.10 / Windows / SQL Server / pyodbc.
 
-IngestionPipeline discovers stints, decodes all Shared Memory V14 fields and sends relational TVPs to dbo.PersistRaw. The SQL procedure resolves catalog IDs, inserts missing records and compares every persisted row against its source collection before the batch commits. No BIN is deleted. Run only when Nexus is stopped.
+Bono archives each original BIN as one row in dbo.RawSample. No decoding, normalization or splitting occurs. Each row contains complete bytes, original path, size and SHA-256. Batches are verified against stored bytes before commit. Existing identical files are verified again; conflicting paths fail without overwrite. Never deletes source files. Run only while Nexus is stopped.
 
 ## Deploy
-Create or select the database named by database.database in app.config.json using your SQL Server administration tool. All deployment scripts execute in the current database context and no longer create or select a fixed database. Verify the selected database before running them. For a new database, deploy sql/schema/createSchema.sql, then sql/schema/createCatalogs.sql, then sql/types/rawSampleV14Collection.sql, rawWheelCollection.sql, rawParticipantCollection.sql, rawValueExceptionCollection.sql, then sql/procedures/sourceCode.sql and persistRaw.sql. Do not use the old binary payload schema. Configure database authentication (windows), the SQL instance and database.scriptsPath (relative to app.config.json or absolute), and install requirements.txt and Microsoft ODBC Driver 18.
 
-IEEE 754 binary32 constants are owned by Ieee754Binary32; the sample exception slot is owned by RawValueException. The decoder uses audited explicit little-endian offsets rather than ctypes to avoid native padding dependencies. sql/fieldMapping.csv documents the field mapping. Special float representations and noncanonical bool bytes are preserved in RawValueException. Padding bytes are not stored.
+Back up the existing database first. Select the database configured in app.config.json in SSMS. Execute in order:
 
-Verification is transactional per batch; no whole-stint deletion clearance is implemented. SQL Server/ODBC integration tests remain required, including empty exception TVPs and binary payload transmission. Keep original BINs until full source-to-database verification and backup restore tests are completed.
+1. sql/schema/createSchema.sql
+2. sql/types/rawBinaryCollection.sql
+3. sql/procedures/persistRaw.sql
+
+The schema script renames the previous relational RawSample to RawSampleRelationalLegacy when necessary. Existing relational tables and data remain untouched, including foreign keys to the renamed table. Old rows cannot be assumed to reconstruct original BINs: reimport originals. No database is automatically selected or created.
+
+Configure the SQL connection and install requirements.txt and ODBC Driver 18. For a trusted local development instance only, trustServerCertificate may be enabled if necessary.
+
+## Verification
+
+The procedure compares complete payloads, sizes and SHA-256 before the application commits. A successful batch log indicates a committed verified batch. Before manually deleting originals, verify all files are covered, independently compare hashes and test backup restoration. A conflicting source path is rejected; do not reuse capture directories for unrelated sessions.
+
+Logs: C:/Data/Logs/Bono_YYYY-MM-DD.log.
 
 Tests: python -m unittest discover -s tests -v
-
-## Logging
-Bono writes dated daily logs to C:/Data/Logs/Bono_YYYY-MM-DD.log by default, using the Nexus daily file handler and logging lifecycle. Configure the location, banners, levels and diagnostic templates in app.config.json. Startup, shutdown, step timing, real decoding batches and persistence batches are logged; exceptions retain tracebacks. If JSON cannot be read or logging initialization fails, the bootstrap exception is reported to stderr.

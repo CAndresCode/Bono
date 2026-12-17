@@ -1,1 +1,1 @@
-{CALL dbo.PersistRaw (?, ?, ?, ?, ?, ?)}
+{CALL dbo.PersistRaw (?)}

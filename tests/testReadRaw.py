@@ -3,8 +3,8 @@
 # Created: 2026-12-16
 # Purpose: Tests V14 decoding and bounded reads.
 #=======================================================================================================================
-import struct
 import unittest
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -26,19 +26,7 @@ class TestReadRaw(unittest.TestCase):
     #
     with TemporaryDirectory() as directory:
       path    = Path(directory)
-      payload = bytearray(20700)
-      struct.pack_into(
-        "<I",
-        payload,
-        0,
-        14
-      )
-      struct.pack_into(
-        "<f",
-        payload,
-        6848,
-        35.5
-      )
+      payload = bytes(range(256)) * 81
       (path / "010.bin").write_bytes(payload)
       (path / "002.bin").write_bytes(payload)
       #
@@ -65,6 +53,6 @@ class TestReadRaw(unittest.TestCase):
       )
       batches = list(reader.Process((StintSource("01", path),)))
       self.assertEqual([batch.samples[0].sampleIndex for batch in batches], [2, 10])
-      self.assertEqual(batches[0].samples[0].speed, 35.5)
-      self.assertEqual(len(batches[0].wheels), 4)
-      self.assertEqual(len(batches[0].participants), 64)
+      self.assertEqual(batches[0].samples[0].payload, payload)
+      self.assertEqual(batches[0].samples[0].byteSize, len(payload))
+      self.assertEqual(batches[0].samples[0].sourceSha256, sha256(payload).digest())

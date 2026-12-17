@@ -3,8 +3,8 @@
 # Created: 2026-12-16
 # Purpose: Tests the relational persistence contract.
 #=======================================================================================================================
-import struct
 import unittest
+from hashlib import sha256
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -13,6 +13,7 @@ from domain.configuration.databaseConfig import DatabaseConfig
 from domain.configuration.diagnosticsConfig import DiagnosticsConfig
 from domain.enums.databaseAuthentication import DatabaseAuthentication
 from domain.models.rawBatch import RawBatch
+from domain.models.rawSample import RawSample
 from domain.models.stintSource import StintSource
 
 # Infrastructure
@@ -20,7 +21,6 @@ from infrastructure.enums.storedProcedure import StoredProcedure
 from infrastructure.models.tableParameter import TableParameter
 from infrastructure.models.persistRawParameters import PersistRawParameters
 from infrastructure.models.tableTypeCatalog import TableTypeCatalog
-from infrastructure.services.ams2Decoder import Ams2Decoder
 from infrastructure.steps.Ingestion.persistRaw import PersistRaw
 
 class TestPersistRaw(unittest.TestCase):
@@ -29,23 +29,19 @@ class TestPersistRaw(unittest.TestCase):
   #
   def test_batch(self) -> None:
     """Commits only after the expected verified count."""
-    payload = bytearray(20700)
-    struct.pack_into(
-      "<I",
-      payload,
-      0,
-      14
-    )
-    sample, wheels, participants, exceptions = Ams2Decoder().Decode(bytes(payload), 1, "001.bin")
+    payload = bytes(range(256)) * 81
 
     #
-    batch = RawBatch(
-      StintSource("01", Path("01")),
-      (sample,),
-      wheels,
-      participants,
-      exceptions
+    sample = RawSample(
+      "01",
+      1,
+      "001.bin",
+      str(Path("01/001.bin").resolve()),
+      payload,
+      len(payload),
+      sha256(payload).digest()
     )
+    batch = RawBatch(StintSource("01", Path("01")), (sample,))
 
     #
     step  = PersistRaw(
@@ -96,9 +92,6 @@ class TestPersistRaw(unittest.TestCase):
     self.assertIs(step.databaseService.Execute.call_args.args[0], StoredProcedure.persistRaw)
     parameters = step.databaseService.Execute.call_args.args[1]
     self.assertEqual(parameters.samples, TableParameter(TableTypeCatalog.rawSample, batch.samples))
-    self.assertEqual(parameters.wheels, TableParameter(TableTypeCatalog.rawWheel, batch.wheels))
-    self.assertEqual(parameters.participants, TableParameter(TableTypeCatalog.rawParticipant, batch.participants))
-    self.assertEqual(parameters.exceptions, TableParameter(TableTypeCatalog.rawValueException, batch.exceptions))
     step.databaseService.Commit.assert_not_called()
     step.databaseService.Disconnect.assert_called_once()
 

@@ -1,6 +1,7 @@
 # NexusRaw development standards
 
 ## Architecture and scope
+- Bono ingestion archives each source BIN byte-for-byte as one row in dbo.RawSample. Do not decode, split or normalize its payload during ingestion. Persist size and SHA-256, verify stored bytes transactionally and never delete source files automatically. Analytical decoding belongs to a later stage.
 - Target Python 3.12.10 on Windows. Follow Clean Architecture and SOLID.
 - Refactor incrementally; preserve existing behavior unless explicitly approved. Formatting-only retroactive passes must preserve the existing architecture, component responsibilities, pipeline construction, public contracts (except approved naming conventions), and execution order. Report architectural or functional violations separately; do not correct them without explicit approval.
 - Discuss architectural decisions before implementation. Do not introduce unnecessary abstractions or dependencies.

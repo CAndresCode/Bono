@@ -148,7 +148,7 @@ class TestDatabaseService(unittest.TestCase):
       script.write_text("{CALL dbo.PersistRaw (?)}", encoding="utf-8")
       self.assertEqual(service.Execute(StoredProcedure.persistRaw, (samples,)), ((1,),))
 
-    cursor.execute.assert_called_once_with("{CALL dbo.PersistRaw (?)}", ["RawSampleV14Collection", "dbo"])
+    cursor.execute.assert_called_once_with("{CALL dbo.PersistRaw (?)}", ["RawBinaryCollection", "dbo"])
     service.Disconnect()
 
   #
@@ -413,4 +413,4 @@ class TestDatabaseService(unittest.TestCase):
 
     #
     with self.assertRaises(TypeError):
-      service.SerializeParameter(["RawSampleV14Collection", "dbo"])
+      service.SerializeParameter(["RawBinaryCollection", "dbo"])

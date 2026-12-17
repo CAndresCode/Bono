@@ -7,9 +7,6 @@ from typing import Final
 
 # Domain
 from domain.models.rawSample import RawSample
-from domain.models.rawWheel import RawWheel
-from domain.models.rawParticipant import RawParticipant
-from domain.models.rawValueException import RawValueException
 
 # Infrastructure
 from infrastructure.enums.tableType import TableType
@@ -21,35 +18,11 @@ class TableTypeCatalog:
   schema: Final[str] = "dbo"
 
   #
-  rawSample:          Final[TableTypeDefinition[RawSample]]          = TableTypeDefinition(
+  rawSample: Final[TableTypeDefinition[RawSample]] = TableTypeDefinition(
     TableType.rawSample,
     schema,
-    "RawSampleV14Collection",
+    "RawBinaryCollection",
     RawSample
-  )
-
-  #
-  rawWheel:           Final[TableTypeDefinition[RawWheel]]           = TableTypeDefinition(
-    TableType.rawWheel,
-    schema,
-    "RawWheelCollection",
-    RawWheel
-  )
-
-  #
-  rawParticipant:     Final[TableTypeDefinition[RawParticipant]]     = TableTypeDefinition(
-    TableType.rawParticipant,
-    schema,
-    "RawParticipantCollection",
-    RawParticipant
-  )
-
-  #
-  rawValueException:  Final[TableTypeDefinition[RawValueException]]  = TableTypeDefinition(
-    TableType.rawValueException,
-    schema,
-    "RawValueExceptionCollection",
-    RawValueException
   )
 
   #

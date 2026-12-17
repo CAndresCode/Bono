@@ -1,9 +1,10 @@
 #=======================================================================================================================
 # Autor: Camilo Andrés Pérez Cubillos
 # Created: 2026-12-16
-# Purpose: Reads and decodes complete V14 captures in bounded batches.
+# Purpose: Reads complete original BIN files in bounded batches.
 #=======================================================================================================================
 import logging
+from hashlib import sha256
 from time import perf_counter
 from collections.abc import Iterator
 from typing import Final
@@ -13,17 +14,10 @@ from domain.configuration.storageConfig import StorageConfig
 from domain.configuration.diagnosticsConfig import DiagnosticsConfig
 from domain.models.rawBatch import RawBatch
 from domain.models.rawSample import RawSample
-from domain.models.rawWheel import RawWheel
-from domain.models.rawParticipant import RawParticipant
-from domain.models.rawValueException import RawValueException
 from domain.models.stintSource import StintSource
 
 # Application
 from application.abc.baseIngestionStep import BaseIngestionStep
-
-# Infrastructure
-from infrastructure.models.ams2SharedMemoryV14 import Ams2SharedMemoryV14
-from infrastructure.services.ams2Decoder import Ams2Decoder
 
 class ReadRaw(BaseIngestionStep):
   """Reads original fields without normalization."""
@@ -32,20 +26,19 @@ class ReadRaw(BaseIngestionStep):
 
   #
   def __init__(self, config: StorageConfig, diagnostics: DiagnosticsConfig) -> None:
-    """Initializes the raw reader and decoder.
+    """Initializes the binary file reader.
 
     Args:
       config (StorageConfig): Source path and batch settings.
       diagnostics (DiagnosticsConfig): Application diagnostics settings.
     """
     self.config       = config
-    self.decoder      = Ams2Decoder()
     self.diagnostics  = diagnostics
     self.logger       = logging.getLogger(diagnostics.loggerName)
 
   #
   def Process(self, data: object) -> Iterator[RawBatch]:
-    """Returns a lazy iterator of relational batches.
+    """Returns a lazy iterator of binary batches.
 
     Args:
       data (object): Tuple of discovered stint sources.
@@ -65,7 +58,7 @@ class ReadRaw(BaseIngestionStep):
 
   #
   def ReadBatches(self, stints: tuple[StintSource, ...]) -> Iterator[RawBatch]:
-    """Decodes files in numeric order without changing them.
+    """Reads files in numeric order without changing them.
 
     Args:
       stints (tuple[StintSource, ...]): Source stints to process.
@@ -75,7 +68,7 @@ class ReadRaw(BaseIngestionStep):
 
     Raises:
       OSError: If a source file cannot be accessed.
-      ValueError: If a source file changes, is incomplete or uses an unsupported layout.
+      ValueError: If a source file changes or is incomplete.
     """
 
     #
@@ -93,19 +86,16 @@ class ReadRaw(BaseIngestionStep):
 
   #
   def ReadStint(self, stint: StintSource) -> Iterator[RawBatch]:
-    """Reads and times actual decoding work for each bounded batch.
+    """Reads and times complete files for each bounded batch.
 
     Args:
-      stint (StintSource): Source directory to decode.
+      stint (StintSource): Source directory to read.
 
     Yields:
-      RawBatch: Decoded batch ready for persistence.
+      RawBatch: Binary batch ready for persistence.
     """
-    start: float | None = None
-    samples: list[RawSample]             = []
-    wheels: list[RawWheel]               = []
-    participants: list[RawParticipant]   = []
-    exceptions: list[RawValueException]  = []
+    start:    float | None       = None
+    samples:  list[RawSample]   = []
 
     #
     entries = sorted(
@@ -126,39 +116,41 @@ class ReadRaw(BaseIngestionStep):
       if (
         before.st_size != after.st_size
         or before.st_mtime_ns != after.st_mtime_ns
-        or len(payload) != Ams2SharedMemoryV14.sampleSize
+        or len(payload) != after.st_size
+        or not payload
       ):
         raise ValueError(f"Incomplete or changing source: {entry}")
 
-      sample, wheelRows, participantRows, exceptionRows = self.decoder.Decode(payload, int(entry.stem), entry.name)
+      #
+      sample = RawSample(
+        stintId       = stint.stintId,
+        sampleIndex   = int(entry.stem),
+        fileName      = entry.name,
+        sourcePath    = str(entry.resolve()),
+        payload       = payload,
+        byteSize      = len(payload),
+        sourceSha256  = sha256(payload).digest()
+      )
       samples.append(sample)
-      wheels.extend(wheelRows)
-      participants.extend(participantRows)
-      exceptions.extend(exceptionRows)
 
       #
       if len(samples) == self.config.batchSize:
-        self.logger.debug(self.diagnostics.readEnd, stint.stintId, len(samples), perf_counter() - start)
-        yield RawBatch(
-          stint,
-          tuple(samples),
-          tuple(wheels),
-          tuple(participants),
-          tuple(exceptions)
+        self.logger.debug(
+          self.diagnostics.readEnd,
+          stint.stintId,
+          len(samples),
+          perf_counter() - start
         )
+        yield RawBatch(stint, tuple(samples))
         samples.clear()
-        wheels.clear()
-        participants.clear()
-        exceptions.clear()
         start = None
 
     #
-    if samples:
-      self.logger.debug(self.diagnostics.readEnd, stint.stintId, len(samples), perf_counter() - start)
-      yield RawBatch(
-        stint,
-        tuple(samples),
-        tuple(wheels),
-        tuple(participants),
-        tuple(exceptions)
+    if samples and start is not None:
+      self.logger.debug(
+        self.diagnostics.readEnd,
+        stint.stintId,
+        len(samples),
+        perf_counter() - start
       )
+      yield RawBatch(stint, tuple(samples))
